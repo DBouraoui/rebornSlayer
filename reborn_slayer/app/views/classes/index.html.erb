@@ -1,0 +1,316 @@
+<!-- Section Classes de personnages -->
+<div class="py-12 px-4 sm:px-6 lg:px-8 bg-gray-900">
+  <div class="max-w-7xl mx-auto">
+    <div class="text-center mb-10">
+      <h2 class="text-3xl cyber-font font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-cyan-400 neon-text">CHOISISSEZ VOTRE CLASSE</h2>
+      <p class="mt-2 text-lg text-gray-300">Devenez un maître dans l'art de combat de votre choix</p>
+    </div>
+    
+    <!-- Système d'onglets pour les classes -->
+    <div class="flex flex-wrap justify-center space-x-2 mb-6">
+      <button data-tab="hunter" class="px-4 py-2 rounded bg-purple-900 text-white font-medium">Hunter</button>
+      <button data-tab="saiyan" class="px-4 py-2 rounded bg-gray-800 text-gray-300 hover:bg-purple-900 hover:text-white font-medium">Saiyan</button>
+      <button data-tab="meister" class="px-4 py-2 rounded bg-gray-800 text-gray-300 hover:bg-purple-900 hover:text-white font-medium">Meister</button>
+      <button data-tab="ninja" class="px-4 py-2 rounded bg-gray-800 text-gray-300 hover:bg-purple-900 hover:text-white font-medium">Ninja</button>
+      <button data-tab="shinigami" class="px-4 py-2 rounded bg-gray-800 text-gray-300 hover:bg-purple-900 hover:text-white font-medium">Shinigami</button>
+      <button data-tab="pirate" class="px-4 py-2 rounded bg-gray-800 text-gray-300 hover:bg-purple-900 hover:text-white font-medium">Pirate</button>
+    </div>
+    
+    <!-- Affichage des classes (une seule visible à la fois) -->
+    <!-- Classe Hunter (Hunter x Hunter) -->
+    <div data-content="hunter" class="glass-effect rounded-lg overflow-hidden border border-purple-500 mb-12">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-0">
+        <div class="p-6 lg:p-8 flex flex-col justify-center">
+          <h3 class="text-2xl cyber-font font-bold text-cyan-400 neon-text mb-4">HUNTER</h3>
+          <p class="text-gray-300 mb-4">Les Hunters sont des individus d'élite qui ont réussi le redoutable Examen Hunter, leur donnant accès à des privilèges et ressources uniques. Ils maîtrisent le Nen, une technique permettant de manipuler l'énergie vitale.</p>
+          
+          <div class="mb-4">
+            <h4 class="text-purple-300 font-semibold mb-2">LE NEN</h4>
+            <p class="text-gray-300 mb-2">Le Nen est l'art de contrôler l'énergie vitale (aura) qui circule dans chaque être vivant. Sa maîtrise permet d'amplifier ses capacités physiques, créer des attaques uniques et développer des techniques spéciales.</p>
+          </div>
+          
+          <div class="mb-4">
+            <h4 class="text-purple-300 font-semibold mb-2">TYPES DE NEN</h4>
+            <ul class="grid grid-cols-2 gap-2">
+              <li class="glass-effect p-2 rounded border border-purple-500/50">
+                <span class="text-cyan-400 font-medium">Renforcement</span>:<br> Augmente la force physique et la résistance
+              </li>
+              <li class="glass-effect p-2 rounded border border-purple-500/50">
+                <span class="text-cyan-400 font-medium">Émission</span>:<br> Projette l'aura loin du corps
+              </li>
+              <li class="glass-effect p-2 rounded border border-purple-500/50">
+                <span class="text-cyan-400 font-medium">Manipulation</span>:<br> Contrôle des objets ou êtres vivants
+              </li>
+              <li class="glass-effect p-2 rounded border border-purple-500/50">
+                <span class="text-cyan-400 font-medium">Matérialisation</span>:<br> Crée des objets à partir de son aura
+              </li>
+              <li class="glass-effect p-2 rounded border border-purple-500/50">
+                <span class="text-cyan-400 font-medium">Transformation</span>:<br> Change les propriétés de son aura
+              </li>
+              <li class="glass-effect p-2 rounded border border-purple-500/50">
+                <span class="text-cyan-400 font-medium">Spécialisation</span>:<br> Pouvoirs uniques et rares
+              </li>
+            </ul>
+          </div>
+          
+        </div>
+        
+        <div class="bg-gray-800 flex items-center justify-center overflow-hidden">
+              <%= image_tag "classes/hunter.webp", alt: "Hunter", class: "w-full h-full object-cover" %>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Classe Saiyan (Dragon Ball Z) -->
+    <div data-content="saiyan" class="glass-effect rounded-lg overflow-hidden border border-purple-500 mb-12 hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-0">
+        <div class="p-6 lg:p-8 flex flex-col justify-center">
+          <h3 class="text-2xl cyber-font font-bold text-cyan-400 neon-text mb-4">SAIYAN</h3>
+          <p class="text-gray-300 mb-4">Les Saiyans sont une race de guerriers extraterrestres redoutables, connus pour leur incroyable puissance de combat et leur capacité à devenir plus forts après chaque bataille, surtout après avoir frôlé la mort.</p>
+          
+          <div class="mb-4">
+            <h4 class="text-purple-300 font-semibold mb-2">TRANSFORMATIONS</h4>
+            <p class="text-gray-300 mb-2">Les Saiyans ont la capacité unique de se transformer pour augmenter considérablement leur puissance. Chaque transformation multiplie leur force, vitesse et résistance.</p>
+          </div>
+          
+          <div class="mb-4">
+            <h4 class="text-purple-300 font-semibold mb-2">NIVEAUX DE PUISSANCE</h4>
+            <ul class="space-y-2">
+              <li class="glass-effect p-2 rounded border border-purple-500/50">
+                <span class="text-cyan-400 font-medium">Super Saiyan</span>: <br> Transformation de base, cheveux dorés et aura jaune. Multiplié par 50.
+              </li>
+              <li class="glass-effect p-2 rounded border border-purple-500/50">
+                <span class="text-cyan-400 font-medium">Super Saiyan 2</span>: <br> Plus puissant avec des décharges électriques dans l'aura. Multiplié par 100.
+              </li>
+              <li class="glass-effect p-2 rounded border border-purple-500/50">
+                <span class="text-cyan-400 font-medium">Super Saiyan 3</span>: <br> Puissance colossale, cheveux très longs et sourcils disparus. Multiplié par 400.
+              </li>
+              <li class="glass-effect p-2 rounded border border-purple-500/50">
+                <span class="text-cyan-400 font-medium">Super Saiyan God</span>: <br> Aura divine rouge flamboyante et corps affiné.
+              </li>
+            </ul>
+          </div>
+          
+        
+        </div>
+        
+        <div class="bg-gray-800 flex items-center justify-center overflow-hidden">
+               <%= image_tag "classes/dbz.jpg", alt: "Hunter", class: "w-full h-full object-cover" %>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Classe Meister (Soul Eater) -->
+    <div data-content="meister" class="glass-effect rounded-lg overflow-hidden border border-purple-500 mb-12 hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-0">
+        <div class="p-6 lg:p-8 flex flex-col justify-center">
+          <h3 class="text-2xl cyber-font font-bold text-cyan-400 neon-text mb-4">MEISTER</h3>
+          <p class="text-gray-300 mb-4">Les Meisters sont des guerriers spécialement entraînés pour manier des Armes Démoniaques - des humains capables de se transformer en armes. Ils étudient à la prestigieuse Académie Shibusen pour devenir des Death Scythes.</p>
+          
+          <div class="mb-4">
+            <h4 class="text-purple-300 font-semibold mb-2">RÉSONANCE DES ÂMES</h4>
+            <p class="text-gray-300 mb-2">La puissance d'un Meister vient de sa capacité à synchroniser son âme avec celle de son Arme Démoniaque, créant une résonance qui amplifie leurs pouvoirs et permet d'exécuter des techniques spéciales.</p>
+          </div>
+          
+          <div class="mb-4">
+            <h4 class="text-purple-300 font-semibold mb-2">CAPACITÉS</h4>
+            <ul class="space-y-2">
+              <li class="glass-effect p-2 rounded border border-purple-500/50">
+                <span class="text-cyan-400 font-medium">Perception des âmes</span>: <br> Capacité à voir et analyser les âmes des êtres vivants
+              </li>
+              <li class="glass-effect p-2 rounded border border-purple-500/50">
+                <span class="text-cyan-400 font-medium">Techniques de combat</span>: <br> Maniement expert d'armes et arts martiaux avancés
+              </li>
+              <li class="glass-effect p-2 rounded border border-purple-500/50">
+                <span class="text-cyan-400 font-medium">Résonance avancée</span>: <br> Déverrouille des formes et capacités spéciales de l'arme
+              </li>
+              <li class="glass-effect p-2 rounded border border-purple-500/50">
+                <span class="text-cyan-400 font-medium">Anti-magie</span>: <br> Capacité à combattre et vaincre des entités surnaturelles
+              </li>
+            </ul>
+          </div>
+          
+       
+        </div>
+        
+        <div class="bg-gray-800 flex items-center justify-center overflow-hidden">
+              <%= image_tag "classes/meister.jpeg", alt: "Hunter", class: "w-full h-full object-cover" %>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Classe Ninja (Naruto) -->
+    <div data-content="ninja" class="glass-effect rounded-lg overflow-hidden border border-purple-500 mb-12 hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-0">
+        <div class="p-6 lg:p-8 flex flex-col justify-center">
+          <h3 class="text-2xl cyber-font font-bold text-cyan-400 neon-text mb-4">NINJA</h3>
+          <p class="text-gray-300 mb-4">Les Ninjas sont des guerriers formés dans l'art du ninjutsu, capables d'utiliser le chakra pour exécuter des techniques surhumaines et des illusions. Ils accomplissent des missions pour leur village caché.</p>
+          
+          <div class="mb-4">
+            <h4 class="text-purple-300 font-semibold mb-2">LE CHAKRA</h4>
+            <p class="text-gray-300 mb-2">Le chakra est l'énergie vitale qui circule dans le corps, résultant de la combinaison de l'énergie physique et de l'énergie spirituelle. Sa maîtrise permet d'exécuter des jutsus puissants.</p>
+          </div>
+          
+          <div class="mb-4">
+            <h4 class="text-purple-300 font-semibold mb-2">NATURES DE CHAKRA</h4>
+            <ul class="grid grid-cols-2 gap-2">
+              <li class="glass-effect p-2 rounded border border-purple-500/50">
+                <span class="text-cyan-400 font-medium">Katon</span>: <br> Techniques de feu
+              </li>
+              <li class="glass-effect p-2 rounded border border-purple-500/50">
+                <span class="text-cyan-400 font-medium">Suiton</span>: <br> Techniques d'eau
+              </li>
+              <li class="glass-effect p-2 rounded border border-purple-500/50">
+                <span class="text-cyan-400 font-medium">Doton</span>: <br> Techniques de terre
+              </li>
+              <li class="glass-effect p-2 rounded border border-purple-500/50">
+                <span class="text-cyan-400 font-medium">Raiton</span>: <br> Techniques de foudre
+              </li>
+              <li class="glass-effect p-2 rounded border border-purple-500/50">
+                <span class="text-cyan-400 font-medium">Futon</span>: <br> Techniques de vent
+              </li>
+              <li class="glass-effect p-2 rounded border border-purple-500/50">
+                <span class="text-cyan-400 font-medium">Kekkei Genkai</span>: <br> Pouvoirs héréditaires rares
+              </li>
+            </ul>
+          </div>
+          
+       
+        </div>
+        
+        <div class="bg-gray-800 flex items-center justify-center overflow-hidden">
+              <%= image_tag "classes/ninja.jpg", alt: "Hunter", class: "w-full h-full object-cover" %>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Classe Shinigami (Bleach) -->
+    <div data-content="shinigami" class="glass-effect rounded-lg overflow-hidden border border-purple-500 mb-12 hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-0">
+        <div class="p-6 lg:p-8 flex flex-col justify-center">
+          <h3 class="text-2xl cyber-font font-bold text-cyan-400 neon-text mb-4">SHINIGAMI</h3>
+          <p class="text-gray-300 mb-4">Les Shinigami, ou Dieux de la Mort, sont des êtres spirituels chargés de guider les âmes vers l'au-delà et de combattre les Hollows. Ils manient des zanpakutō, des sabres aux pouvoirs uniques.</p>
+          
+          <div class="mb-4">
+            <h4 class="text-purple-300 font-semibold mb-2">PRESSION SPIRITUELLE</h4>
+            <p class="text-gray-300 mb-2">Les Shinigami possèdent une énergie spirituelle (reiatsu) qui leur confère une force, vitesse et résistance surhumaines. Plus cette pression est forte, plus le Shinigami est puissant.</p>
+          </div>
+          
+          <div class="mb-4">
+            <h4 class="text-purple-300 font-semibold mb-2">ZANPAKUTŌ</h4>
+            <p class="text-gray-300 mb-2">Chaque zanpakutō possède un esprit unique et peut évoluer à travers différentes formes :</p>
+            <ul class="space-y-2">
+              <li class="glass-effect p-2 rounded border border-purple-500/50">
+                <span class="text-cyan-400 font-medium">Shikai</span>: <br> Première libération, débloque des capacités spéciales
+              </li>
+              <li class="glass-effect p-2 rounded border border-purple-500/50">
+                <span class="text-cyan-400 font-medium">Bankai</span>: <br> Seconde libération, augmente drastiquement la puissance
+              </li>
+              <li class="glass-effect p-2 rounded border border-purple-500/50">
+                <span class="text-cyan-400 font-medium">Kidō</span>: <br> Arts magiques de combat et de guérison
+              </li>
+              <li class="glass-effect p-2 rounded border border-purple-500/50">
+                <span class="text-cyan-400 font-medium">Hakuda</span>: <br> Combat au corps à corps
+              </li>
+            </ul>
+          </div>
+          
+
+        </div>
+        
+        <div class="bg-gray-800 flex items-center justify-center overflow-hidden">
+               <%= image_tag "classes/shinigami.webp", alt: "Hunter", class: "w-full h-full object-cover" %>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Classe Pirate (One Piece) -->
+    <div data-content="pirate" class="glass-effect rounded-lg overflow-hidden border border-purple-500 mb-12 hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-0">
+        <div class="p-6 lg:p-8 flex flex-col justify-center">
+          <h3 class="text-2xl cyber-font font-bold text-cyan-400 neon-text mb-4">PIRATE</h3>
+          <p class="text-gray-300 mb-4">Les Pirates naviguent sur les mers à la recherche du légendaire trésor One Piece. Ils peuvent développer des capacités surhumaines grâce aux Fruits du Démon ou par l'entraînement au Haki.</p>
+          
+          <div class="mb-4">
+            <h4 class="text-purple-300 font-semibold mb-2">FRUITS DU DÉMON</h4>
+            <p class="text-gray-300 mb-2">Ces fruits mystérieux confèrent des pouvoirs extraordinaires au prix de la capacité à nager :</p>
+            <ul class="space-y-2">
+              <li class="glass-effect p-2 rounded border border-purple-500/50">
+                <span class="text-cyan-400 font-medium">Paramecia</span>: <br> Modifie le corps ou l'environnement
+              </li>
+              <li class="glass-effect p-2 rounded border border-purple-500/50">
+                <span class="text-cyan-400 font-medium">Zoan</span>: <br> Permet de se transformer en animal
+              </li>
+              <li class="glass-effect p-2 rounded border border-purple-500/50">
+                <span class="text-cyan-400 font-medium">Logia</span>: <br> Transforme le corps en élément naturel
+              </li>
+            </ul>
+          </div>
+          
+          <div class="mb-4">
+            <h4 class="text-purple-300 font-semibold mb-2">HAKI</h4>
+            <p class="text-gray-300 mb-2">Force spirituelle présente en chaque être, mais que peu savent maîtriser :</p>
+            <ul class="space-y-2">
+              <li class="glass-effect p-2 rounded border border-purple-500/50">
+                <span class="text-cyan-400 font-medium">Haki de l'Observation</span>: <br> Perception sensorielle accrue
+              </li>
+              <li class="glass-effect p-2 rounded border border-purple-500/50">
+                <span class="text-cyan-400 font-medium">Haki de l'Armement</span>: <br> Renforce le corps et les armes
+              </li>
+              <li class="glass-effect p-2 rounded border border-purple-500/50">
+                <span class="text-cyan-400 font-medium">Haki des Rois</span>: <br> Rare, permet de dominer la volonté d'autrui
+              </li>
+            </ul>
+          </div>
+          
+  
+        </div>
+        
+        <div class="bg-gray-800 flex items-center justify-center overflow-hidden">
+              <%= image_tag "classes/one.jpg", alt: "Hunter", class: "w-full h-full object-cover" %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Récupérer tous les onglets et contenus
+ console.log('Script chargé');
+  
+  const tabs = document.querySelectorAll('[data-tab]');
+  const contents = document.querySelectorAll('[data-content]');
+  
+  console.log('Tabs trouvés:', tabs.length);
+  console.log('Contents trouvés:', contents.length);
+  
+  // Ajouter un événement de clic à chaque onglet
+  tabs.forEach(tab => {
+    tab.addEventListener('click', function() {
+      const target = this.getAttribute('data-tab');
+      
+      // Désactiver tous les onglets
+      tabs.forEach(t => {
+        t.classList.remove('bg-purple-900', 'text-white');
+        t.classList.add('bg-gray-800', 'text-gray-300');
+      });
+      
+      // Activer l'onglet sélectionné
+      this.classList.remove('bg-gray-800', 'text-gray-300');
+      this.classList.add('bg-purple-900', 'text-white');
+      
+      // Masquer tous les contenus
+      contents.forEach(content => {
+        content.classList.add('hidden');
+      });
+      
+      // Afficher le contenu correspondant
+      const contentToShow = document.querySelector(`[data-content="${target}"]`);
+      if (contentToShow) {
+        contentToShow.classList.remove('hidden');
+      }
+    });
+  });
+});
+</script>

@@ -1,0 +1,143 @@
+<div class="container mx-auto px-4 py-8">
+  <div class="flex justify-between items-center mb-8">
+    <h1 class="text-2xl cyber-font text-cyan-400">Mettre en vente</h1>
+    <%= link_to "← Annuler", marketplace_index_path(character_id: @current_character.id), class: "px-4 py-2 bg-gray-800 text-gray-300 hover:text-cyan-400 rounded-md text-sm font-medium transition duration-150 ease-in-out border border-purple-500" %>
+  </div>
+
+  <div class="bg-gray-900 bg-opacity-60 backdrop-filter backdrop-blur-sm rounded-lg border border-purple-500 p-6 shadow-lg">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <!-- Aperçu de l'objet -->
+      <div>
+        <h2 class="text-xl text-cyan-400 mb-4">Objet à vendre</h2>
+        
+        <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+          <!-- Image -->
+          <div class="h-48 bg-gray-700 rounded-lg flex items-center justify-center mb-4">
+            <% if @item.image.present? %>
+              <%= image_tag @item.image, class: "max-h-full max-w-full object-contain" %>
+            <% else %>
+              <div class="text-gray-500 text-6xl">
+                <%= case @item.item_type
+                    when 'head' then '👑'
+                    when 'weapon' then '⚔️'
+                    when 'shield' then '🛡️'
+                    else '📦'
+                    end %>
+              </div>
+            <% end %>
+          </div>
+          
+          <h3 class="text-lg font-bold text-white mb-2"><%= @item.name %></h3>
+          
+          <!-- Statistiques -->
+          <div class="text-sm text-gray-300 space-y-1 mb-4">
+            <div><strong>Type:</strong> 
+              <%= case @item.item_type
+                  when 'head' then 'Casque'
+                  when 'weapon' then 'Arme'
+                  when 'shield' then 'Bouclier'
+                  else @item.item_type.capitalize
+                  end %>
+            </div>
+            
+            <% if @item.health_bonus > 0 %>
+              <div class="text-red-400">❤️ Vie: +<%= @item.health_bonus %></div>
+            <% end %>
+            
+            <% if @item.strength_bonus > 0 %>
+              <div class="text-orange-400">⚔️ Force: +<%= @item.strength_bonus %></div>
+            <% end %>
+            
+            <% if @item.defense_bonus > 0 %>
+              <div class="text-blue-400">🛡️ Défense: +<%= @item.defense_bonus %></div>
+            <% end %>
+            
+            <% if @item.speed_bonus > 0 %>
+              <div class="text-green-400">💨 Vitesse: +<%= @item.speed_bonus %></div>
+            <% end %>
+            
+            <% if @item.super_attack_bonus > 0 %>
+              <div class="text-purple-400">⚡ Attaque spéciale: +<%= @item.super_attack_bonus %></div>
+            <% end %>
+            
+            <% if @item.experience_bonus > 0 %>
+              <div class="text-yellow-400">✨ Expérience: +<%= @item.experience_bonus %>%</div>
+            <% end %>
+          </div>
+          
+          <!-- Description de l'objet -->
+          <% if @item.description.present? %>
+            <div class="bg-gray-700 p-3 rounded text-sm text-gray-300">
+              <strong>Description:</strong> <%= @item.description %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+      
+      <!-- Formulaire de vente -->
+      <div>
+        <h2 class="text-xl text-cyan-400 mb-4">Paramètres de vente</h2>
+        
+        <%= form_with model: @marketplace_item, url: create_sale_marketplace_path(@item), local: true, class: "space-y-6" do |form| %>
+          <!-- Prix -->
+          <div>
+            <%= form.label :price, "Prix de vente", class: "block text-sm font-medium text-gray-300 mb-2" %>
+            <%= form.number_field :price, 
+                min: 1, 
+                step: 1,
+                required: true,
+                placeholder: "Entrez le prix en pièces d'or",
+                class: "w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500" %>
+            <p class="text-xs text-gray-400 mt-1">Minimum: 1 pièce d'or</p>
+            
+            <% if form.object.errors[:price].any? %>
+              <div class="text-red-400 text-sm mt-1">
+                <%= form.object.errors[:price].first %>
+              </div>
+            <% end %>
+          </div>
+          
+          <!-- Description/Note du vendeur -->
+          <div>
+            <%= form.label :description, "Note pour les acheteurs (optionnel)", class: "block text-sm font-medium text-gray-300 mb-2" %>
+            <%= form.text_area :description,
+                rows: 4,
+                placeholder: "Ajoutez une description ou des informations supplémentaires sur cet objet...",
+                class: "w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 resize-none" %>
+            <p class="text-xs text-gray-400 mt-1">Cette note sera visible par les acheteurs potentiels</p>
+          </div>
+          
+          <!-- Estimation et conseils -->
+          <div class="bg-gray-800 border border-gray-600 rounded-lg p-4">
+            <h3 class="text-sm font-medium text-cyan-400 mb-2">💡 Conseils de prix</h3>
+            <div class="text-sm text-gray-300 space-y-1">
+              <% bonus_total = [@item.health_bonus, @item.strength_bonus, @item.defense_bonus, @item.speed_bonus].sum %>
+              <% suggested_price = [bonus_total * 10, 50].max %>
+              
+              <div>Prix suggéré: <span class="text-yellow-400"><%= suggested_price %> - <%= suggested_price * 1.5 %> pièces</span></div>
+              <div class="text-xs text-gray-400">Basé sur les bonus de statistiques</div>
+            </div>
+          </div>
+          
+          <!-- Avertissements -->
+          <div class="bg-yellow-900 border border-yellow-600 rounded-lg p-4">
+            <h3 class="text-yellow-400 text-sm font-medium mb-2">⚠️ Important</h3>
+            <ul class="text-sm text-yellow-200 space-y-1">
+              <li>• Une fois vendu, l'objet sera transféré à l'acheteur</li>
+              <li>• Vous ne pourrez plus annuler la vente une fois l'objet acheté</li>
+              <li>• L'objet sera retiré de votre inventaire immédiatement</li>
+              <li>• Vous recevrez l'argent directement dans votre bourse</li>
+            </ul>
+          </div>
+          
+          <!-- Boutons d'action -->
+          <div class="flex gap-4">
+            <%= form.submit "🏪 Mettre en vente", class: "flex-1 px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-bold transition focus:outline-none focus:ring-2 focus:ring-green-500" %>
+            
+            <%= link_to "Annuler", marketplace_index_path(character_id: @current_character.id), class: "flex-1 text-center px-6 py-3 bg-gray-600 hover:bg-gray-700 text-white rounded-lg font-bold transition" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

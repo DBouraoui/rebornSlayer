@@ -1,0 +1,13 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  sender: one
+  content: MyText
+  is_from_npc: false
+  npc: one
+
+two:
+  sender: two
+  content: MyText
+  is_from_npc: false
+  npc: two

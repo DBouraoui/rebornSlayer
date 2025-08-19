@@ -1,0 +1,25 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  name: MyString
+  description: MyText
+  image: MyString
+  health_bonus: 1
+  strength_bonus: 1
+  experience_bonus: 1
+  price: 1
+  item_type: MyString
+  for_sale: false
+  owner: one
+
+two:
+  name: MyString
+  description: MyText
+  image: MyString
+  health_bonus: 1
+  strength_bonus: 1
+  experience_bonus: 1
+  price: 1
+  item_type: MyString
+  for_sale: false
+  owner: two

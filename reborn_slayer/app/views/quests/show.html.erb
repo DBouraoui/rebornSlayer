@@ -1,0 +1,205 @@
+<div class="container mx-auto px-4 py-8">
+  <div class="bg-gray-900 bg-opacity-70 backdrop-filter backdrop-blur-sm rounded-lg border border-purple-500 p-8 shadow-lg">
+    <!-- En-tête de la quête -->
+    <div class="flex justify-between items-start mb-8">
+      <div>
+        <h1 class="text-3xl cyber-font text-cyan-400 mb-2"><%= @quest.title %></h1>
+        <div class="flex items-center mb-4">
+          <% if @quest.level_requirement.present? %>
+            <div class="bg-gray-800 px-3 py-1 rounded-lg text-sm text-gray-300 mr-3">
+              Niveau <%= @quest.level_requirement %>+
+            </div>
+          <% end %>
+          
+          <% if @quest.is_repeatable %>
+            <div class="bg-green-900 px-3 py-1 rounded-lg text-sm text-green-300">
+              Répétable
+            </div>
+          <% else %>
+            <div class="bg-red-900 px-3 py-1 rounded-lg text-sm text-red-300">
+              Unique
+            </div>
+          <% end %>
+          
+          <div class="ml-auto text-sm text-gray-400">
+            Créée par <%= @quest.creator.username %>
+          </div>
+        </div>
+      </div>
+      
+      <% if current_user.is_game_master? %>
+        <div class="flex space-x-3">
+          <%= link_to edit_quest_path(@quest), class: "bg-cyan-700 hover:bg-cyan-600 text-white px-4 py-2 rounded-lg transition" do %>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
+            </svg>
+          <% end %>
+          
+          <button type="button" 
+                  class="bg-red-700 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition open-modal-button" 
+                  data-quest-id="<%= @quest.id %>" 
+                  data-quest-title="<%= @quest.title %>">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+            </svg>
+          </button>
+        </div>
+      <% end %>
+    </div>
+    
+    <!-- Description de la quête -->
+    <div class="bg-gray-800 rounded-lg p-6 mb-8">
+      <h2 class="text-xl text-purple-400 mb-4">Description</h2>
+      <p class="text-gray-300"><%= @quest.description %></p>
+    </div>
+    
+    <!-- Étapes de la quête -->
+    <div class="mb-8">
+      <h2 class="text-xl text-purple-400 mb-4">Étapes</h2>
+      
+      <div class="space-y-4">
+        <% @quest_steps.each do |step| %>
+          <div class="bg-gray-800 rounded-lg p-4 border-l-4 border-cyan-500">
+            <div class="flex items-center">
+              <div class="w-8 h-8 bg-gray-700 rounded-full flex items-center justify-center text-cyan-400 mr-3">
+                <%= step.step_number %>
+              </div>
+              <p class="text-gray-300"><%= step.description %></p>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+    
+    <!-- Récompenses de la quête - SECTION MISE À JOUR -->
+    <div class="mb-8">
+      <h2 class="text-xl text-purple-400 mb-4">Récompenses</h2>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <% if @quest_rewards.any? %>
+          <% @quest_rewards.each do |reward| %>
+            <!-- Récompense objet -->
+            <% if reward.item.present? %>
+              <div class="bg-gray-800 rounded-lg p-4 flex items-center border-l-4 border-yellow-400">
+                <div class="w-12 h-12 bg-gray-700 rounded-lg flex items-center justify-center text-yellow-400 mr-4">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                  </svg>
+                </div>
+                <div>
+                  <p class="text-white font-medium"><%= reward.item.name %></p>
+                  <p class="text-gray-400 text-sm"><%= reward.item.description.present? ? truncate(reward.item.description, length: 40) : "Objet de quête" %></p>
+                </div>
+              </div>
+            <% end %>
+            
+            <!-- Récompense expérience -->
+            <% if reward.experience_points.present? && reward.experience_points > 0 %>
+              <div class="bg-gray-800 rounded-lg p-4 flex items-center border-l-4 border-purple-400">
+                <div class="w-12 h-12 bg-gray-700 rounded-lg flex items-center justify-center text-purple-400 mr-4">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                  </svg>
+                </div>
+                <div>
+                  <p class="text-white font-medium"><%= reward.experience_points %> XP</p>
+                  <p class="text-gray-400 text-sm">Points d'expérience</p>
+                </div>
+              </div>
+            <% end %>
+            
+            <!-- NOUVELLE SECTION : Récompense argent -->
+            <% if reward.money_reward.present? && reward.money_reward > 0 %>
+              <div class="bg-gray-800 rounded-lg p-4 flex items-center border-l-4 border-yellow-500">
+                <div class="w-12 h-12 bg-gray-700 rounded-lg flex items-center justify-center text-yellow-500 mr-4">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
+                  </svg>
+                </div>
+                <div>
+                  <p class="text-white font-medium"><%= reward.money_reward %> 💰</p>
+                  <p class="text-gray-400 text-sm">Pièces d'or</p>
+                </div>
+              </div>
+            <% end %>
+          <% end %>
+        <% else %>
+          <div class="bg-gray-800 rounded-lg p-4 col-span-full">
+            <p class="text-gray-400 text-center">Aucune récompense pour cette quête</p>
+          </div>
+        <% end %>
+      </div>
+      
+      <!-- OPTIONNEL : Résumé des récompenses -->
+      <% if @quest_rewards.any? %>
+        <div class="mt-4 bg-gray-800/50 rounded-lg p-3">
+          <p class="text-sm text-gray-300">
+            <span class="text-purple-400 font-medium">Résumé :</span>
+            <% reward_summary = [] %>
+            <% total_exp = @quest_rewards.sum(&:experience_points) %>
+            <% total_money = @quest_rewards.sum(&:money_reward) %>
+            <% items_count = @quest_rewards.count { |r| r.item.present? } %>
+            
+            <% reward_summary << "#{total_exp} XP" if total_exp > 0 %>
+            <% reward_summary << "#{total_money} 💰" if total_money > 0 %>
+            <% reward_summary << "#{items_count} objet#{'s' if items_count > 1}" if items_count > 0 %>
+            
+            <%= reward_summary.join(" • ") %>
+          </p>
+        </div>
+      <% end %>
+    </div>
+    
+    <!-- Accepter la quête -->
+    <% if current_user.characters.any? %>
+      <div class="bg-gray-800 rounded-lg p-6">
+        <h2 class="text-xl text-purple-400 mb-4">Accepter cette quête</h2>
+        
+       <%= form_with url: accept_quest_path(@quest), method: :post, class: "max-w-md" do |form| %>
+  <div class="mb-4">
+    <label class="block text-gray-300 mb-2">Choisir un personnage</label>
+    <select name="character_id" class="w-full bg-gray-700 border border-gray-600 rounded py-2 px-3 text-white">
+      <% current_user.characters.each do |character| %>
+        <% character_quest = CharacterQuest.find_by(character: character, quest: @quest) %>
+        <%
+          # Logique pour déterminer si l'option doit être désactivée
+          should_disable = false
+          status_text = ""
+          
+          if character_quest
+            if character_quest.status == 'in_progress'
+              should_disable = true
+              status_text = "(En cours - Étape #{character_quest.current_step})"
+            elsif character_quest.status == 'completed'
+              if @quest.is_repeatable
+                should_disable = false
+                status_text = "(Terminée - Peut être refaite)"
+              else
+                should_disable = true
+                status_text = "(Terminée)"
+              end
+            end
+          end
+        %>
+        
+        <option value="<%= character.id %>" <%= "disabled" if should_disable %>>
+          <%= character.name %> 
+          (<%= character.class_type.capitalize %>, Niveau <%= character.level || 1 %>)
+          <%= status_text %>
+        </option>
+      <% end %>
+    </select>
+  </div>
+  
+  <%= form.submit "Accepter la quête", class: "w-full bg-gradient-to-r from-purple-600 to-blue-500 text-white font-bold py-3 px-4 rounded hover:from-purple-700 hover:to-blue-600" %>
+<% end %>
+      </div>
+    <% end %>
+  </div>
+  
+  <div class="mt-6">
+    <%= link_to "Retour aux quêtes", quests_path, class: "text-purple-400 hover:text-purple-300" %>
+  </div>
+  
+  
+</div>

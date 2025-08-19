@@ -1,0 +1,1045 @@
+<div class="min-h-screen w-full pt-2" style="background: linear-gradient(to bottom, #1e3a8a, #3b82f6, #1e3a8a);">
+  <!-- Token CSRF pour AJAX -->
+  <meta name="csrf-token" content="<%= form_authenticity_token %>">
+  
+  <!-- Animation en background -->
+  <div class="particles-container"></div>  
+  <div class=" mx-auto px-8 py-6 relative z-10">
+    <!-- En-tête du combat -->
+    <div class="bg-gray-800/90 backdrop-blur-sm rounded-lg border border-gray-600/50 shadow-2xl overflow-hidden mb-6">
+      <div class="p-6">
+        <div class="flex justify-between items-center">
+          <div>
+            <h1 class="text-4xl font-bold text-white mb-2">
+              ⚔️ Combat Épique
+            </h1>
+            <% if @quest.present? %>
+              <div class="flex items-center space-x-2">
+                <span class="px-3 py-1 bg-blue-600/30 rounded-full text-blue-300 text-sm">
+                  <%= @quest.title %>
+                </span>
+                <span class="px-2 py-1 bg-green-600/30 rounded-full text-green-300 text-xs">
+                  Étape <%= @character_quest&.current_step %>
+                </span>
+              </div>
+            <% end %>
+          </div>
+          
+          <div class="flex space-x-3">
+            <% if @battle.in_progress? %>
+              <%= form_with(url: auto_battle_battle_path(@battle), method: :post) do %>
+                <%= submit_tag "⚡ Combat Auto", class: "bg-gradient-to-r from-yellow-600 to-orange-500 hover:from-yellow-500 hover:to-orange-400 text-white mr-2 px-6 py-3 rounded-lg font-bold transition-all transform hover:scale-105 hover:shadow-lg" %>
+              <% end %>
+            <% end %>
+            
+            <%= link_to "🚪 Quitter", @character_quest.present? ? character_path(@character) : characters_path, class: "bg-gradient-to-r from-gray-600 to-gray-500 hover:from-gray-500 hover:to-gray-400 text-white px-6 py-3 rounded-lg font-bold transition-all transform hover:scale-105" %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Zone de notifications de combat -->
+    <div id="combat-notifications" class="fixed top-20 right-4 z-50 space-y-2 max-w-sm">
+      <!-- Les notifications apparaîtront ici dynamiquement -->
+    </div>
+
+    <!-- Arène de combat avec modèles 3D pleine largeur -->
+    <div class="flex flex-row gap-4  justify-center items-start" style="min-height: 550px;">
+      
+      <!-- Personnage (à gauche) - 2 colonnes -->
+      <div class=" flex flex-col w-full items-center">
+        <!-- Modèle 3D du personnage - plus grand -->
+        <div class="character-model-container w-full" style="height: 550px; position: relative;">
+          <div id="character-model" class="w-full h-full"></div>
+          <div class="model-loading character-loading absolute inset-0 flex items-center justify-center bg-gray-800/50 rounded-lg">
+            <div class="text-blue-400 text-2xl">⚡ Chargement...</div>
+          </div>
+        </div>
+          <div class="flex flex-row gap-10 justify-center items-center mb-4 w-full">
+        <!-- Nom et stats au-dessus -->
+        <div class="bg-gray-800/90 backdrop-blur-sm rounded-lg p-4 mb-4 w-full text-center ">
+          <h2 class="text-2xl text-white font-bold mb-2"><%= @character.name %></h2>
+          <div class="flex justify-center space-x-2 mb-3">
+            <span class="px-2 py-1 bg-blue-600/30 rounded-full text-blue-300 text-xl">
+              Lv.<%= @character.level %>
+            </span>
+            <span class="px-2 py-1 bg-cyan-600/30 rounded-full text-cyan-300 text-xl">
+              <%= @character.class_type.capitalize %>
+            </span>
+          </div>
+          
+          <!-- Barre de vie personnage style Pokémon -->
+              <div class="mb-3">
+                <div class="bg-gray-800/90 backdrop-blur-sm rounded-lg p-3">
+                  
+                  <!-- Label HP -->
+                  <div class="flex items-center mb-1">
+                    <span class="text-green-400 font-bold text-xl mr-2">HP</span>
+                    <div style="flex: 1; background-color: #111827; border-radius: 9999px; height: 8px; border: 1px solid #4b5563;">
+                      <div id="character-health-bar" style="background: linear-gradient(to right, #10b981, #34d399); height: 100%; border-radius: 9999px; transition: width 1s ease-in-out; width: <%= (@battle.character_remaining_health.to_f / @character.total_health * 100).round %>%;">
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <!-- Points de vie -->
+                  <div class="text-right">
+                    <span class="text-white font-mono text-xl">
+                      <span id="character-hp"><%= @battle.character_remaining_health %></span>/<%= @character.total_health %>
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Stats compactes en ligne (décalées à gauche) -->
+              <div class="flex flex-row gap-8 justify-center ml-4 text-xl">
+                <div class="text-center">
+                  <p class="text-gray-400">ATK</p>
+                  <p class="text-red-400 font-bold"><%= @character_stats[:total][:strength] %></p>
+                </div>
+                <div class="text-center">
+                  <p class="text-gray-400">DEF</p>
+                  <p class="text-blue-400 font-bold"><%= @character_stats[:total][:defense] %></p>
+                </div>
+                <div class="text-center">
+                  <p class="text-gray-400">SPD</p>
+                  <p class="text-green-400 font-bold"><%= @character_stats[:total][:speed] %></p>
+                </div>
+                <div class="text-center">
+                  <p class="text-gray-400">SP</p>
+                  <p class="text-purple-400 font-bold"><%= @character_stats[:total][:super_attack_power] %></p>
+                </div>
+              </div>
+            </div>
+          
+          
+          
+            <!-- Actions de combat en dessous -->
+            <% if @battle.in_progress? %>
+              <div class="w-full mt-4 space-y-2">
+                <button onclick="performAction('attack')" class="w-full bg-gradient-to-r from-red-700 to-red-600 hover:from-red-600 hover:to-red-500 text-white py-3 px-4 rounded-lg font-bold transition-all transform hover:scale-105">
+                  ⚔️ ATTAQUE
+                </button>
+                
+                <!-- Jauge d'attaque spéciale -->
+            <div class="w-full mb-2">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-purple-400 font-bold text-sm">💥 SPÉCIAL</span>
+                <span class="text-xs text-gray-300">
+                  <span id="special-cooldown-text">
+                    <% if @battle.character_special_attack_cooldown > 0 %>
+                      <%= @battle.character_special_attack_cooldown %> tours
+                    <% else %>
+                      PRÊT
+                    <% end %>
+                  </span>
+                </span>
+              </div>
+            
+            <div class="w-full bg-gray-800 rounded-full h-2 border border-gray-600">
+              <% 
+                max_cooldown = 3
+                remaining_cooldown = @battle.character_special_attack_cooldown
+                progress = remaining_cooldown > 0 ? ((max_cooldown - remaining_cooldown).to_f / max_cooldown * 100) : 100
+              %>
+              <div id="special-cooldown-bar" class="bg-gradient-to-r from-purple-500 to-pink-400 h-2 rounded-full transition-all duration-1000" 
+                  style="width: <%= progress.round %>%;">
+              </div>
+            </div>
+            </div>
+
+            <button onclick="performAction('special_attack')" id="special-attack-btn" <%= 'disabled' if @battle.character_special_attack_cooldown > 0 %> class="w-full bg-gradient-to-r from-purple-700 to-pink-600 hover:from-purple-600 hover:to-pink-500 <%= 'opacity-50 cursor-not-allowed' if @battle.character_special_attack_cooldown > 0 %> text-white py-3 px-4 rounded-lg font-bold transition-all">
+              💥 ATTAQUE SPÉCIALE
+            </button>
+                            
+            <button onclick="performAction('defend')" class="w-full bg-gradient-to-r from-blue-700 to-blue-600 hover:from-blue-600 hover:to-blue-500 text-white py-3 px-4 rounded-lg font-bold transition-all transform hover:scale-105">
+              🛡️ DÉFENSE
+            </button>
+              </div>
+              
+              <div id="cooldown-info" class="mt-2 text-center">
+                <% if @battle.character_special_attack_cooldown > 0 %>
+                  <p class="text-xs text-yellow-400">
+                    ⏳ Spécial dans <span id="cooldown-turns"><%= @battle.character_special_attack_cooldown %></span> tour<span id="cooldown-plural"><%= @battle.character_special_attack_cooldown > 1 ? 's' : '' %></span>
+                  </p>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+      </div>
+
+      <!-- Centre - Infos simplifiées -->
+      <div class="w-full flex flex-col items-center">
+        <div class="bg-gray-800/90 backdrop-blur-sm rounded-lg p-3 shadow-xl w-80 max-w-sm text-center">
+          <h3 class="text-lg text-white font-bold mb-2">
+            ⚔️ Combat en cours
+          </h3>
+          
+          <div class="text-center text-yellow-400 mb-4">
+            <p class="text-xl font-bold">Tour <%= @battle.turn_count + 1 %></p>
+          </div>
+
+          <!-- Actions après combat -->
+          <% if @battle.is_finished? %>
+            <div class="text-center">
+              <div class="inline-block bg-gray-800/90 backdrop-blur-sm rounded-2xl p-8 border-2 border-gray-600 shadow-2xl">
+                <% if @battle.character_won %>
+                  <div class="space-y-4">
+                    <h3 class="text-3xl text-green-400 font-bold">🎉 VICTOIRE ÉCLATANTE ! 🎉</h3>
+                    <p class="text-green-300 text-lg">Vous avez triomphé de <%= @pnj.name %> !</p>
+                    <p class="text-gray-400">Combat héroïque en <%= @battle.turn_count %> tours</p>
+                    
+                    <div class="flex justify-center space-x-4 mt-6">
+                      <% if @quest.present? && @character_quest.present? %>
+                        <%= button_to "🚀 Continuer la Quête", advance_step_quest_path(@quest, @character.id), method: :post, class: "bg-gradient-to-r from-green-600 to-blue-500 text-white font-bold py-4 px-8 rounded-xl hover:from-green-500 hover:to-blue-400 transform transition hover:-translate-y-1 hover:shadow-xl cursor-pointer" %>                
+                      <% else %>
+                        <%= link_to "🏠 Retour au Personnage", character_path(@character), class: "bg-gradient-to-r from-green-600 to-blue-500 text-white font-bold py-4 px-8 rounded-xl hover:from-green-500 hover:to-blue-400 transform transition hover:-translate-y-1 hover:shadow-xl" %>
+                      <% end %>
+                      
+                      <button onclick="showJournal()" class="bg-gradient-to-r from-purple-600 to-indigo-500 text-white font-bold py-4 px-8 rounded-xl hover:from-purple-500 hover:to-indigo-400 transform transition hover:-translate-y-1 hover:shadow-xl">
+                        📜 Journal
+                      </button>
+                    </div>
+                  </div>
+                <% else %>
+                  <div class="space-y-4">
+                    <h3 class="text-3xl text-red-400 font-bold">💀 DÉFAITE AMÈRE 💀</h3>
+                    <p class="text-red-300 text-lg">Vous avez été vaincu par <%= @pnj.name %>...</p>
+                    <p class="text-gray-400">Combat vaillant en <%= @battle.turn_count %> tours</p>
+                    
+                    <div class="flex justify-center space-x-4 mt-6">
+                      <%= link_to "🏠 Retour", character_path(@character), class: "bg-gradient-to-r from-gray-600 to-gray-500 text-white font-bold py-4 px-8 rounded-xl hover:from-gray-500 hover:to-gray-400 transform transition hover:-translate-y-1" %>
+                      
+                      <button onclick="showJournal()" class="bg-gradient-to-r from-purple-600 to-indigo-500 text-white font-bold py-4 px-8 rounded-xl hover:from-purple-500 hover:to-indigo-400 transform transition hover:-translate-y-1 hover:shadow-xl">
+                        📜 Journal
+                      </button>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+     <!-- PNJ (à droite) - 2 colonnes -->
+<div class="lg:col-span-2 flex flex-col w-full items-center">
+  <!-- Modèle 3D du PNJ - plus grand -->
+  <div class="pnj-model-container w-full" style="height: 550px; position: relative;">
+    <div id="pnj-model" class="w-full h-full"></div>
+    <div class="model-loading pnj-loading absolute inset-0 flex items-center justify-center bg-gray-800/50 rounded-lg">
+      <div class="text-red-400 text-2xl">💀 Chargement...</div>
+    </div>
+  </div>
+  
+  <div class="flex flex-row gap-10 justify-center items-center  w-full">
+    <div class="w-full mt-4 text-center">
+      <% if @battle.pnj_defending %>
+        <div class="bg-blue-900/50 p-3 rounded-lg border border-blue-400">
+          <p class="text-blue-300 font-bold">🛡️ EN DÉFENSE</p>
+        </div>
+      <% elsif @battle.pnj_special_attack_cooldown > 0 %>
+        <div class="bg-gray-700/50 p-3 rounded-lg border border-gray-500">
+          <p class="text-gray-400 text-sm">⏳ Cooldown: <%= @battle.pnj_special_attack_cooldown %> tours</p>
+        </div>
+      <% else %>
+        <div class="bg-red-900/30 p-3 rounded-lg">
+          <p class="text-red-300 font-bold">⚔️ PRÊT AU COMBAT</p>
+        </div>
+      <% end %>
+    </div>
+    <!-- Nom et stats au-dessus -->
+    <div class="bg-gray-800/90 backdrop-blur-sm rounded-lg p-4 mb-4 w-full text-center">
+      <h2 class="text-2xl text-white font-bold mb-2"><%= @pnj.name %></h2>
+      <div class="flex justify-center space-x-2 mb-3">
+        <span class="px-2 py-1 bg-red-600/30 rounded-full text-red-300 text-xl">
+          Lv.<%= @pnj.level %>
+        </span>
+        <span class="px-2 py-1 bg-orange-600/30 rounded-full text-orange-300 text-xl">
+          Ennemi
+        </span>
+      </div>
+      
+      <!-- Barre de vie PNJ style Pokémon -->
+      <div class="mb-3">
+        <div class="bg-gray-800/90 backdrop-blur-sm rounded-lg p-3">
+          
+          <!-- Label HP -->
+          <div class="flex items-center mb-1">
+            <span class="text-green-400 font-bold text-xl mr-2">HP</span>
+            <div style="flex: 1; background-color: #111827; border-radius: 9999px; height: 8px; border: 1px solid #4b5563;">
+              <div id="pnj-health-bar" style="background: linear-gradient(to right, #10b981, #34d399); height: 100%; border-radius: 9999px; transition: width 1s ease-in-out; width: <%= (@battle.pnj_remaining_health.to_f / @pnj.health * 100).round %>%;">
+              </div>
+            </div>
+          </div>
+          
+          <!-- Points de vie -->
+          <div class="text-right">
+            <span class="text-white font-mono text-xl">
+              <span id="pnj-hp"><%= @battle.pnj_remaining_health %></span>/<%= @pnj.health %>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats compactes en ligne (décalées à gauche) -->
+      <div class="flex flex-row gap-8 justify-center ml-4 text-xl">
+        <div class="text-center">
+          <p class="text-gray-400">ATK</p>
+          <p class="text-red-400 font-bold"><%= @pnj.strength %></p>
+        </div>
+        <div class="text-center">
+          <p class="text-gray-400">DEF</p>
+          <p class="text-blue-400 font-bold"><%= @pnj.defense %></p>
+        </div>
+        <div class="text-center">
+          <p class="text-gray-400">SPD</p>
+          <p class="text-green-400 font-bold"><%= @pnj.speed %></p>
+        </div>
+        <div class="text-center">
+          <p class="text-gray-400">SP</p>
+          <p class="text-purple-400 font-bold"><%= @pnj.super_attack_power %></p>
+        </div>
+      </div>
+    </div>
+    
+  </div>
+</div>
+    
+        </div>
+        
+
+    
+  </div>
+</div>
+
+<!-- Modal du journal de combat -->
+<div id="journal-modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+  <div class="bg-gray-800 rounded-xl shadow-2xl max-w-4xl w-full max-h-[80vh] overflow-hidden">
+    <!-- En-tête de la modal -->
+    <div class="bg-gradient-to-r from-purple-600 to-indigo-600 p-6 text-white">
+      <div class="flex justify-between items-center">
+        <h2 class="text-2xl font-bold">📜 Journal de Combat</h2>
+        <button onclick="hideJournal()" class="text-white hover:text-gray-300 text-2xl">✕</button>
+      </div>
+      <p class="text-purple-200 mt-2">Combat entre <%= @character.name %> et <%= @pnj.name %></p>
+    </div>
+    
+    <!-- Contenu du journal -->
+    <div class="p-6 overflow-y-auto max-h-96">
+      <div id="journal-content" class="space-y-3">
+        <% if @battle_log && @battle_log.any? %>
+          <% @battle_log.each_with_index do |log_entry, index| %>
+            <div class="journal-entry bg-gray-700/50 rounded-lg p-3 border-l-4 <%= index.even? ? 'border-blue-400' : 'border-red-400' %>">
+              <p class="text-gray-200"><%= log_entry %></p>
+            </div>
+          <% end %>
+        <% else %>
+          <div class="text-center text-gray-400">
+            <p>Aucune action n'a encore été effectuée dans ce combat.</p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+    
+    <!-- Pied de modal -->
+    <div class="bg-gray-700 p-4 text-center">
+      <button onclick="hideJournal()" class="bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-6 py-2 rounded-lg hover:from-purple-500 hover:to-indigo-500 transition-all">
+        Fermer
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Cacher le header et le footer */
+  header, footer {
+    display: none !important;
+  }
+    body, html {
+    overflow: hidden !important;
+    height: 100vh;
+  }
+  
+  .min-h-screen {
+    height: 100vh;
+    overflow: hidden;
+  }
+  /* Cacher les notifications _shared sur cette page - plus spécifique */
+  .notification-container,
+  .notification-container *,
+  #notifications,
+  #notifications *,
+  [data-auto-dismiss="true"],
+  .close-notification,
+  body > .notification-container,
+  body > #notifications,
+  main .notification-container,
+  main #notifications {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    height: 0 !important;
+    overflow: hidden !important;
+  }
+  
+  /* Animation en background */
+  .particles-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .particles-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: 
+      radial-gradient(white, rgba(255, 255, 255, 0.2) 2px, transparent 4px),
+      radial-gradient(white, rgba(255, 255, 255, 0.15) 1px, transparent 3px),
+      radial-gradient(white, rgba(255, 255, 255, 0.1) 2px, transparent 4px);
+    background-size: 550px 550px, 350px 350px, 250px 250px;
+    background-position: 0 0, 40px 60px, 130px 270px;
+    animation: particles 15s linear infinite;
+  }
+  
+  @keyframes particles {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-550px); }
+  }
+
+  /* Animations de combat */
+  @keyframes fadeInUp {
+    from { 
+      opacity: 0; 
+      transform: translateY(20px); 
+    }
+    to { 
+      opacity: 1; 
+      transform: translateY(0); 
+    }
+  }
+  
+  /* Animations des notifications */
+  @keyframes slideInRight {
+    from {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+  
+  @keyframes slideOutRight {
+    from {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+  }
+  
+  @keyframes bounceIn {
+    0% {
+      opacity: 0;
+      transform: translateX(100%) scale(0.8);
+    }
+    60% {
+      opacity: 1;
+      transform: translateX(-10px) scale(1.1);
+    }
+    100% {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+    }
+  }
+  
+  .notification {
+    animation: bounceIn 0.6s ease-out;
+    border-left: 4px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+  }
+  
+  .notification.fade-out {
+    animation: slideOutRight 0.5s ease-in forwards;
+  }
+  
+  /* Effets de victoire/défaite */
+  .victory-animation {
+    animation: victoryPulse 2s ease-in-out infinite;
+  }
+  
+  .defeat-animation {
+    animation: defeatShake 1s ease-in-out;
+  }
+  
+  @keyframes victoryPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+  
+  @keyframes defeatShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-10px); }
+    75% { transform: translateX(10px); }
+  }
+  
+  /* Barres de vie */
+  #character-health-bar, #pnj-health-bar {
+    transition: width 1s ease-in-out;
+  }
+  
+  @keyframes flashRed {
+    0%, 100% { background: linear-gradient(to right, #ef4444, #dc2626); }
+    50% { background: linear-gradient(to right, #fca5a5, #ef4444); }
+  }
+
+  /* Styles de la modal */
+  .journal-entry {
+    opacity: 0;
+    animation: fadeInUp 0.3s ease-out forwards;
+  }
+</style>
+
+<!-- Script pour supprimer les notifications shared -->
+<script>
+(function() {
+  function hideSharedNotifications() {
+    const selectors = [
+      'div[data-auto-dismiss]', '.notification-container', '#notifications', 
+      '.close-notification', '[class*="alert"]', '[class*="notice"]', 
+      '.flash-messages', '.alert', '.notice'
+    ];
+    
+    selectors.forEach(selector => {
+      const elements = document.querySelectorAll(selector);
+      elements.forEach(el => {
+        if (el && el.id !== 'combat-notifications') {
+          el.style.display = 'none !important';
+          el.remove();
+        }
+      });
+    });
+  }
+  
+  hideSharedNotifications();
+  document.addEventListener('DOMContentLoaded', hideSharedNotifications);
+  setTimeout(hideSharedNotifications, 100);
+})();
+</script>
+
+<!-- Three.js pour les modèles 3D -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.135.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.135.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.135.0/examples/js/controls/OrbitControls.js"></script>
+
+<script>
+// ===== FONCTION AJAX POUR LES ACTIONS DE COMBAT =====
+
+window.performAction = function(actionType) {
+  console.log('Performing action:', actionType);
+  
+  // Désactiver temporairement les boutons pour éviter les double-clics
+  const buttons = document.querySelectorAll('button[onclick^="performAction"]');
+  buttons.forEach(btn => {
+    btn.disabled = true;
+    btn.style.opacity = '0.5';
+  });
+  
+  // Récupérer le token CSRF
+  const csrfToken = document.querySelector('meta[name="csrf-token"]');
+  if (!csrfToken) {
+    console.error('Token CSRF introuvable !');
+    showNotification('Erreur: Token CSRF manquant', 'defeat');
+    return;
+  }
+  
+  // Envoi de la requête AJAX
+  fetch(`/battles/<%= @battle.id %>/perform_action`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      'X-CSRF-Token': csrfToken.getAttribute('content'),
+      'X-Requested-With': 'XMLHttpRequest'
+    },
+    body: JSON.stringify({
+      action_type: actionType
+    })
+  })
+  .then(response => {
+    console.log('Statut de la réponse:', response.status);
+    console.log('Content-Type:', response.headers.get('Content-Type'));
+    
+    // Vérifier le content-type
+    const contentType = response.headers.get('Content-Type');
+    if (!contentType || !contentType.includes('application/json')) {
+      throw new Error(`Réponse non-JSON reçue: ${contentType}`);
+    }
+    
+    if (!response.ok) {
+      throw new Error(`Erreur HTTP: ${response.status}`);
+    }
+    
+    return response.json();
+  })
+  .then(data => {
+    console.log('Réponse du serveur:', data);
+    
+    if (data.success) {
+      // Afficher la notification
+      showNotification(data.message, data.type);
+      
+      // Mettre à jour les barres de vie
+      updateHealthBars(data.character_hp, data.character_max_hp, data.pnj_hp, data.pnj_max_hp);
+      
+      // Mettre à jour le compteur de tours
+      const turnCounter = document.querySelector('.text-yellow-400 .text-xl');
+      if (turnCounter) {
+        turnCounter.textContent = `Tour ${data.turn_count + 1}`;
+      }
+      
+      // Mettre à jour les cooldowns
+      updateCooldowns(data.character_special_cooldown, data.pnj_special_cooldown);
+      
+      // Si le combat est terminé
+      if (data.battle_finished) {
+        setTimeout(() => {
+          window.location.reload(); // Recharger seulement à la fin du combat
+        }, 2000);
+      }
+    } else {
+      showNotification(data.error || 'Erreur inconnue', 'defeat');
+    }
+  })
+  .catch(error => {
+    console.error('Erreur AJAX:', error);
+    showNotification(`Erreur: ${error.message}`, 'defeat');
+  })
+  .finally(() => {
+    // Réactiver les boutons après un délai
+    setTimeout(() => {
+      buttons.forEach(btn => {
+        btn.disabled = false;
+        btn.style.opacity = '1';
+      });
+    }, 1000);
+  });
+};
+
+// Fonction pour mettre à jour les cooldowns
+window.updateCooldowns = function(characterCooldown, pnjCooldown) {
+  // Mettre à jour le texte du cooldown
+  const cooldownText = document.getElementById('special-cooldown-text');
+  if (cooldownText) {
+    if (characterCooldown > 0) {
+      cooldownText.textContent = `${characterCooldown} tours`;
+    } else {
+      cooldownText.textContent = 'PRÊT';
+    }
+  }
+  
+  // Mettre à jour la barre de progression
+  const maxCooldown = 3;
+  const progress = characterCooldown > 0 ? ((maxCooldown - characterCooldown) / maxCooldown * 100) : 100;
+  const cooldownBar = document.getElementById('special-cooldown-bar');
+  if (cooldownBar) {
+    cooldownBar.style.width = `${progress}%`;
+  }
+  
+  // Mettre à jour le bouton spécial
+  const specialBtn = document.getElementById('special-attack-btn');
+  if (specialBtn) {
+    if (characterCooldown > 0) {
+      specialBtn.disabled = true;
+      specialBtn.classList.add('opacity-50', 'cursor-not-allowed');
+    } else {
+      specialBtn.disabled = false;
+      specialBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+    }
+  }
+  
+  // Mettre à jour l'info de cooldown en bas
+  const cooldownInfo = document.getElementById('cooldown-info');
+  const cooldownTurns = document.getElementById('cooldown-turns');
+  const cooldownPlural = document.getElementById('cooldown-plural');
+  
+  if (characterCooldown > 0) {
+    if (cooldownInfo) cooldownInfo.style.display = 'block';
+    if (cooldownTurns) cooldownTurns.textContent = characterCooldown;
+    if (cooldownPlural) cooldownPlural.textContent = characterCooldown > 1 ? 's' : '';
+  } else {
+    if (cooldownInfo) cooldownInfo.style.display = 'none';
+  }
+};
+
+// Système de notifications de combat - GLOBAL
+let notificationId = 0;
+
+window.showNotification = function(message, type = 'info', duration = 4000) {
+  console.log('showNotification appelée:', message, type);
+  
+  const container = document.getElementById('combat-notifications');
+  if (!container) {
+    console.error('Container de notifications introuvable !');
+    return;
+  }
+  
+  const id = ++notificationId;
+  const notification = document.createElement('div');
+  
+  let bgColor = 'bg-blue-600';
+  let icon = 'ℹ️';
+  
+  switch(type) {
+    case 'attack':
+      bgColor = 'bg-red-600';
+      icon = '⚔️';
+      break;
+    case 'special':
+    case 'special_attack':
+      bgColor = 'bg-purple-600';
+      icon = '💥';
+      break;
+    case 'defend':
+      bgColor = 'bg-blue-600';
+      icon = '🛡️';
+      break;
+    case 'damage':
+      bgColor = 'bg-orange-600';
+      icon = '💢';
+      break;
+    case 'victory':
+      bgColor = 'bg-green-600';
+      icon = '🏆';
+      break;
+    case 'defeat':
+      bgColor = 'bg-red-600';
+      icon = '💀';
+      break;
+  }
+  
+  notification.className = `notification ${bgColor} text-white p-4 rounded-lg shadow-lg border border-white/20 backdrop-blur-sm`;
+  notification.innerHTML = `
+    <div class="flex items-center space-x-3">
+      <span class="text-xl">${icon}</span>
+      <span class="font-medium">${message}</span>
+    </div>
+  `;
+  
+  container.appendChild(notification);
+  console.log('Notification ajoutée au DOM avec icône:', icon, 'et couleur:', bgColor);
+  
+  // Auto-suppression après la durée spécifiée
+  setTimeout(() => {
+    if (notification.parentNode) {
+      notification.classList.add('fade-out');
+      setTimeout(() => {
+        if (notification.parentNode) {
+          notification.parentNode.removeChild(notification);
+        }
+      }, 500);
+    }
+  }, duration);
+};
+
+// Fonction de test GLOBALE
+window.testNotifications = function() {
+  console.log('Test des notifications démarré');
+  showNotification('Test d\'attaque !', 'attack');
+  setTimeout(() => showNotification('Test d\'attaque spéciale !', 'special'), 1000);
+  setTimeout(() => showNotification('Test de défense !', 'defend'), 2000);
+  setTimeout(() => showNotification('Test de victoire !', 'victory'), 3000);
+};
+
+// Fonction pour mettre à jour les barres de vie - GLOBALE
+window.updateHealthBars = function(characterHp, characterMaxHp, pnjHp, pnjMaxHp) {
+  const characterHpEl = document.getElementById('character-hp');
+  const pnjHpEl = document.getElementById('pnj-hp');
+  
+  if (characterHpEl) characterHpEl.textContent = characterHp;
+  if (pnjHpEl) pnjHpEl.textContent = pnjHp;
+  
+  const characterPercent = (characterHp / characterMaxHp) * 100;
+  const pnjPercent = (pnjHp / pnjMaxHp) * 100;
+  
+  const characterBar = document.getElementById('character-health-bar');
+  const pnjBar = document.getElementById('pnj-health-bar');
+  
+  if (characterBar) characterBar.style.width = characterPercent + '%';
+  if (pnjBar) pnjBar.style.width = pnjPercent + '%';
+  
+  if (characterPercent < 25 && characterBar) {
+    characterBar.style.animation = 'flashRed 0.5s infinite';
+  }
+  if (pnjPercent < 25 && pnjBar) {
+    pnjBar.style.animation = 'flashRed 0.5s infinite';
+  }
+};
+
+// Fonctions pour la modal du journal - GLOBALES
+window.showJournal = function() {
+  const modal = document.getElementById('journal-modal');
+  if (modal) {
+    modal.classList.remove('hidden');
+    
+    setTimeout(() => {
+      const entries = document.querySelectorAll('.journal-entry');
+      entries.forEach((entry, index) => {
+        entry.style.animationDelay = `${index * 0.1}s`;
+      });
+    }, 100);
+  }
+};
+
+window.hideJournal = function() {
+  const modal = document.getElementById('journal-modal');
+  if (modal) {
+    modal.classList.add('hidden');
+  }
+};
+
+// ===== INITIALISATION DU DOM =====
+
+document.addEventListener('DOMContentLoaded', function() {
+  console.log('DOM chargé - Initialisation de l\'interface de combat');
+  
+  // Vérifier que le container de notifications existe
+  const notifContainer = document.getElementById('combat-notifications');
+  if (notifContainer) {
+    console.log('Container de notifications trouvé');
+  } else {
+    console.error('Container de notifications NON trouvé !');
+  }
+  
+  // Initialiser les modèles 3D
+  initCharacterModel();
+  initPnjModel();
+  
+  // Afficher la notification de la dernière action si disponible
+  <% if session[:battle_notification] %>
+    console.log('Notification de session trouvée:', '<%= session[:battle_notification][:type] %>');
+    showNotification('<%= j session[:battle_notification][:message] %>', '<%= session[:battle_notification][:type] %>');
+    <% session.delete(:battle_notification) %>
+  <% end %>
+  
+  console.log('testNotifications() est maintenant disponible');
+  
+  function initCharacterModel() {
+    const container = document.getElementById('character-model');
+    const loadingDiv = document.querySelector('.character-loading');
+    
+    if (!container) return;
+    
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(60, container.clientWidth / container.clientHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ 
+      antialias: true, 
+      alpha: true
+    });
+    
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+    
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+    scene.add(ambientLight);
+    
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 1);
+    directionalLight.position.set(2, 5, 2);
+    scene.add(directionalLight);
+    
+    const loader = new THREE.GLTFLoader();
+    let characterModel;
+    
+    let modelPath = '';
+    <% if @character.avatar.present? && @character.avatar.start_with?('/models/') %>
+      modelPath = '<%= @character.avatar %>';
+    <% else %>
+      const characterClass = '<%= @character.class_type %>';
+      switch (characterClass) {
+        case 'hunter': modelPath = '/models/hunterxhunter/killua.glb'; break;
+        case 'ninja': modelPath = '/models/naruto/naruto_sage.glb'; break;
+        case 'shinigami': modelPath = '/models/bleach/bleach_ros_ichigo_substitute_shinigami.glb'; break;
+        case 'saiyan': modelPath = '/models/dbz/goku.glb'; break;
+        case 'pirate': modelPath = '/models/one_piece/monkey_d_luffy.glb'; break;
+        case 'meister': modelPath = '/models/souleater/lord_death.glb'; break;
+        default: modelPath = '/models/dbz/goku.glb';
+      }
+    <% end %>
+    
+    loader.load(
+      modelPath,
+      function(gltf) {
+        loadingDiv.style.display = 'none';
+        characterModel = gltf.scene;
+        
+        const box = new THREE.Box3().setFromObject(characterModel);
+        const size = box.getSize(new THREE.Vector3());
+        
+        const containerSize = Math.min(container.clientWidth, container.clientHeight);
+        const targetSize = containerSize * 0.8; 
+        const maxModelDim = Math.max(size.x, size.y, size.z);
+        const scale = targetSize / maxModelDim;
+        
+        characterModel.scale.set(scale, scale, scale);
+        
+        box.setFromObject(characterModel);
+        const center = box.getCenter(new THREE.Vector3());
+        characterModel.position.x = -center.x;
+        characterModel.position.y = -center.y;
+        characterModel.position.z = -center.z;
+        
+        characterModel.rotation.y = Math.PI / 2.6;
+        
+        scene.add(characterModel);
+        
+        const scaledSize = box.getSize(new THREE.Vector3());
+        const maxScaledDim = Math.max(scaledSize.x, scaledSize.y, scaledSize.z);
+        const distance = maxScaledDim * 0.8;
+        
+        camera.position.set(distance * 0.7, distance * 0.4, distance);
+        camera.lookAt(0, scaledSize.y * 0.05, 0);
+      },
+      undefined,
+      function(error) {
+        console.error('Erreur de chargement du modèle personnage:', error);
+        loadingDiv.innerHTML = '<div class="text-red-400">❌ Erreur</div>';
+      }
+    );
+    
+    function animate() {
+      requestAnimationFrame(animate);
+      
+      if (characterModel && !<%= @battle.is_finished? %>) {
+        characterModel.position.y += Math.sin(Date.now() * 0.002) * 0.005;
+      }
+      
+      renderer.render(scene, camera);
+    }
+    animate();
+    
+    window.addEventListener('resize', function() {
+      if (container.clientWidth > 0 && container.clientHeight > 0) {
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+      }
+    });
+  }
+  
+  function initPnjModel() {
+    const container = document.getElementById('pnj-model');
+    const loadingDiv = document.querySelector('.pnj-loading');
+    
+    if (!container) return;
+    
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(60, container.clientWidth / container.clientHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ 
+      antialias: true, 
+      alpha: true
+    });
+    
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+    
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+    scene.add(ambientLight);
+    
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 1);
+    directionalLight.position.set(-2, 5, 2);
+    scene.add(directionalLight);
+    
+    const loader = new THREE.GLTFLoader();
+    let pnjModel;
+    
+    let modelPath = '<%= @pnj.model_path.present? ? @pnj.model_path : "/models/dbz/goku.glb" %>';
+    
+    loader.load(
+      modelPath,
+      function(gltf) {
+        loadingDiv.style.display = 'none';
+        pnjModel = gltf.scene;
+        
+        const box = new THREE.Box3().setFromObject(pnjModel);
+        const size = box.getSize(new THREE.Vector3());
+        
+        const containerSize = Math.min(container.clientWidth, container.clientHeight);
+        const targetSize = containerSize * 0.8;
+        const maxModelDim = Math.max(size.x, size.y, size.z);
+        const scale = targetSize / maxModelDim;
+        
+        pnjModel.scale.set(scale, scale, scale);
+        
+        box.setFromObject(pnjModel);
+        const center = box.getCenter(new THREE.Vector3());
+        pnjModel.position.x = -center.x;
+        pnjModel.position.y = -center.y;
+        pnjModel.position.z = -center.z;
+        
+        pnjModel.rotation.y = Math.PI / 0.6;
+        
+        scene.add(pnjModel);
+        
+        const scaledSize = box.getSize(new THREE.Vector3());
+        const maxScaledDim = Math.max(scaledSize.x, scaledSize.y, scaledSize.z);
+        const distance = maxScaledDim * 0.8;
+        
+        camera.position.set(-distance * 0.7, distance * 0.4, distance);
+        camera.lookAt(0, scaledSize.y * 0.3, 0);
+      },
+      undefined,
+      function(error) {
+        console.error('Erreur de chargement du modèle PNJ:', error);
+        loadingDiv.innerHTML = '<div class="text-red-400">❌ Erreur</div>';
+      }  
+    );
+    
+   function animate() {
+     requestAnimationFrame(animate);
+     
+     if (pnjModel && !<%= @battle.is_finished? %>) {
+       pnjModel.position.y += Math.sin(Date.now() * 0.003) * 0.008;
+     }
+     
+     renderer.render(scene, camera);
+   }
+   animate();
+   
+   window.addEventListener('resize', function() {
+     if (container.clientWidth > 0 && container.clientHeight > 0) {
+       camera.aspect = container.clientWidth / container.clientHeight;
+       camera.updateProjectionMatrix();
+       renderer.setSize(container.clientWidth, container.clientHeight);
+     }
+   });
+ }
+});
+
+// Gestionnaires d'événements pour la modal
+document.addEventListener('click', function(e) {
+  const modal = document.getElementById('journal-modal');
+  if (e.target === modal) {
+    hideJournal();
+  }
+});
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    hideJournal();
+  }
+});
+</script>

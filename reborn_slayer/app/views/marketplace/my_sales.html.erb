@@ -1,0 +1,163 @@
+<div class="container mx-auto px-4 py-8">
+  <div class="flex justify-between items-center mb-8">
+    <h1 class="text-3xl cyber-font text-cyan-400 neon-text">📦 Mes ventes</h1>
+    <div class="flex gap-4">
+      <%= link_to "← Retour au marketplace", marketplace_index_path(character_id: @current_character.id), class: "px-4 py-2 bg-gray-800 text-gray-300 hover:text-cyan-400 rounded-md text-sm font-medium transition duration-150 ease-in-out border border-purple-500" %>
+      <div class="text-yellow-400 font-bold">
+        💰 <%= @current_character.money %> pièces d'or
+      </div>
+    </div>
+  </div>
+
+  <!-- Statistiques de vente -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <div class="bg-gray-800 p-4 rounded-lg border border-green-600">
+      <h3 class="text-green-400 text-lg font-bold mb-2">En vente</h3>
+      <div class="text-2xl text-white">
+        <%= @my_marketplace_items.where(status: 'for_sale').count %>
+      </div>
+    </div>
+    
+    <div class="bg-gray-800 p-4 rounded-lg border border-blue-600">
+      <h3 class="text-blue-400 text-lg font-bold mb-2">Vendus</h3>
+      <div class="text-2xl text-white">
+        <%= @my_marketplace_items.where(status: 'sold').count %>
+      </div>
+    </div>
+    
+    <div class="bg-gray-800 p-4 rounded-lg border border-yellow-600">
+      <h3 class="text-yellow-400 text-lg font-bold mb-2">Revenus totaux</h3>
+      <div class="text-2xl text-white">
+        <%= @my_marketplace_items.where(status: 'sold').sum(:price) %> 💰
+      </div>
+    </div>
+  </div>
+
+  <!-- Liste des ventes -->
+  <% if @my_marketplace_items.any? %>
+    <div class="space-y-4">
+      <% @my_marketplace_items.each do |marketplace_item| %>
+        <div class="bg-gray-800 rounded-lg border <%= case marketplace_item.status
+                                                     when 'for_sale' then 'border-green-600'
+                                                     when 'sold' then 'border-blue-600'
+                                                     when 'cancelled' then 'border-red-600'
+                                                     else 'border-gray-700'
+                                                     end %> overflow-hidden">
+          <div class="p-6">
+            <div class="flex flex-col lg:flex-row gap-6">
+              <!-- Image de l'objet -->
+              <div class="w-full lg:w-32 h-32 bg-gray-700 rounded-lg flex items-center justify-center flex-shrink-0">
+                <% if marketplace_item.item.image.present? %>
+                  <%= image_tag marketplace_item.item.image, class: "max-h-full max-w-full object-contain" %>
+                <% else %>
+                  <div class="text-gray-500 text-4xl">
+                    <%= case marketplace_item.item.item_type
+                        when 'head' then '👑'
+                        when 'weapon' then '⚔️'
+                        when 'shield' then '🛡️'
+                        else '📦'
+                        end %>
+                  </div>
+                <% end %>
+              </div>
+              
+              <!-- Informations de l'objet -->
+              <div class="flex-grow">
+                <div class="flex flex-col lg:flex-row lg:justify-between lg:items-start gap-4">
+                  <div>
+                    <h3 class="text-xl font-bold text-white mb-2"><%= marketplace_item.item.name %></h3>
+                    
+                    <!-- Statistiques de l'objet -->
+                    <div class="text-sm text-gray-300 mb-3">
+                      <% if marketplace_item.item.health_bonus > 0 %>
+                        <span class="mr-4">❤️ +<%= marketplace_item.item.health_bonus %></span>
+                      <% end %>
+                      <% if marketplace_item.item.strength_bonus > 0 %>
+                        <span class="mr-4">⚔️ +<%= marketplace_item.item.strength_bonus %></span>
+                      <% end %>
+                      <% if marketplace_item.item.defense_bonus > 0 %>
+                        <span class="mr-4">🛡️ +<%= marketplace_item.item.defense_bonus %></span>
+                      <% end %>
+                      <% if marketplace_item.item.speed_bonus > 0 %>
+                        <span class="mr-4">💨 +<%= marketplace_item.item.speed_bonus %></span>
+                      <% end %>
+                    </div>
+                    
+                    <!-- Description si présente -->
+                    <% if marketplace_item.description.present? %>
+                      <p class="text-gray-400 text-sm mb-2">
+                        <strong>Votre note:</strong> <%= marketplace_item.description %>
+                      </p>
+                    <% end %>
+                    
+                    <!-- Dates -->
+                    <div class="text-xs text-gray-500">
+                      Mis en vente le <%= marketplace_item.created_at.strftime("%d/%m/%Y à %H:%M") %>
+                      <% if marketplace_item.sold_at %>
+                        <br>Vendu le <%= marketplace_item.sold_at.strftime("%d/%m/%Y à %H:%M") %>
+                      <% end %>
+                    </div>
+                  </div>
+                  
+                  <!-- Prix et statut -->
+                  <div class="text-right">
+                    <div class="text-2xl font-bold text-yellow-400 mb-2">
+                      💰 <%= marketplace_item.price %>
+                    </div>
+                    
+                    <!-- Statut -->
+                    <div class="mb-3">
+                      <% case marketplace_item.status %>
+                      <% when 'for_sale' %>
+                        <span class="px-3 py-1 bg-green-600 text-white rounded-full text-sm">
+                          🔄 En vente
+                        </span>
+                      <% when 'sold' %>
+                        <span class="px-3 py-1 bg-blue-600 text-white rounded-full text-sm">
+                          ✅ Vendu
+                        </span>
+                      <% when 'cancelled' %>
+                        <span class="px-3 py-1 bg-red-600 text-white rounded-full text-sm">
+                          ❌ Annulé
+                        </span>
+                      <% end %>
+                    </div>
+                    
+                    <!-- Acheteur si vendu -->
+                    <% if marketplace_item.status == 'sold' && marketplace_item.buyer %>
+                      <div class="text-sm text-gray-400 mb-3">
+                        Vendu à: <span class="text-cyan-400"><%= marketplace_item.buyer.name %></span>
+                      </div>
+                    <% end %>
+                    
+                    <!-- Actions -->
+                    <div class="space-y-2">
+                      <%= link_to marketplace_path(marketplace_item), class: "block w-full text-center px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded text-sm transition" do %>
+                        👁️ Voir détails
+                      <% end %>
+                      
+                      <% if marketplace_item.status == 'for_sale' %>
+                        <%= link_to cancel_marketplace_path(marketplace_item), method: :delete,
+                            class: "block w-full text-center px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded text-sm transition",
+                            confirm: "Annuler cette vente ?" do %>
+                          ❌ Annuler
+                        <% end %>
+                      <% end %>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="bg-gray-800 p-8 rounded-lg text-center border border-gray-700">
+      <div class="text-6xl mb-4">📦</div>
+      <h2 class="text-xl text-gray-300 mb-4">Aucune vente</h2>
+      <p class="text-gray-400 mb-6">Vous n'avez encore rien mis en vente.</p>
+      <%= link_to "Voir mon inventaire", character_path(@current_character), class: "px-6 py-3 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg transition" %>
+    </div>
+  <% end %>
+</div>

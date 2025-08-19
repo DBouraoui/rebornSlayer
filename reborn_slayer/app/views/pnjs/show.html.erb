@@ -1,0 +1,420 @@
+<div class="container mx-auto px-4 py-8">
+  <div class="flex items-center mb-8">
+    <a href="<%= pnjs_path %>" class="mr-4 text-purple-400 hover:text-purple-300">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+      </svg>
+    </a>
+    <h1 class="text-2xl cyber-font text-cyan-400">PNJ: <%= @pnj.name %></h1>
+  </div>
+  
+  <div class="bg-gray-900 bg-opacity-70 backdrop-filter backdrop-blur-sm rounded-lg border border-purple-500 shadow-lg overflow-hidden">
+    <div class="flex flex-col md:flex-row">
+      <!-- Section de gauche: avatar/modèle et statistiques de base -->
+      <div class="w-full md:w-1/3 bg-gray-800">
+        <div class="h-64 relative">
+          <% if @pnj.model_path.present? %>
+            <!-- Afficher le modèle 3D -->
+            <div class="absolute inset-0" id="model-preview"></div>
+          <% elsif @pnj.avatar.present? %>
+            <!-- Afficher l'avatar -->
+            <img src="<%= @pnj.avatar %>" alt="<%= @pnj.name %>" class="w-full h-full object-cover">
+          <% else %>
+            <!-- Aucun avatar -->
+            <div class="flex items-center justify-center h-full bg-gray-700">
+              <div class="text-center text-gray-400">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-24 w-24 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+                <p class="mt-2">Pas d'avatar</p>
+              </div>
+            </div>
+          <% end %>
+        </div>
+        
+        <div class="p-6 space-y-6">
+          <div class="flex justify-between items-center">
+            <h2 class="text-xl text-white font-bold"><%= @pnj.name %></h2>
+            <span class="bg-red-900 text-red-300 px-3 py-1 rounded-full text-sm">
+              Niveau <%= @pnj.level %>
+            </span>
+          </div>
+          
+          <div class="grid grid-cols-2 gap-4">
+            <div class="bg-gray-700 p-4 rounded-lg text-center">
+              <p class="text-gray-400 text-sm mb-1">FORCE</p>
+              <p class="text-cyan-400 text-2xl font-bold"><%= @pnj.strength %></p>
+            </div>
+            
+            <div class="bg-gray-700 p-4 rounded-lg text-center">
+              <p class="text-gray-400 text-sm mb-1">VIE</p>
+              <p class="text-cyan-400 text-2xl font-bold"><%= @pnj.health %></p>
+            </div>
+          </div>
+          
+          <div class="bg-gray-700 p-4 rounded-lg">
+            <p class="text-gray-400 text-sm mb-1">ATTAQUE SPÉCIALE</p>
+            <p class="text-yellow-400 font-bold text-lg mb-1"><%= @pnj.special_attack %></p>
+            <p class="text-gray-300 text-sm italic"><%= @pnj.special_attack_description %></p>
+            <div class="mt-2 text-sm">
+              <span class="text-red-400">Dégâts estimés: <%= @pnj.special_attack_damage %></span>
+            </div>
+          </div>
+          
+        
+       
+          
+          
+          
+          <% if current_user.is_game_master? %>
+            <div class="flex justify-between">
+              <%= link_to "Modifier", edit_pnj_path(@pnj), class: "bg-cyan-700 hover:bg-cyan-600 text-white px-4 py-2 rounded-lg flex items-center transition" %>
+              
+              <!-- Bouton de suppression avec modale -->
+              <button type="button" 
+                      class="bg-red-700 hover:bg-red-600 text-white px-4 py-2 rounded-lg flex items-center transition delete-button" 
+                      data-pnj-id="<%= @pnj.id %>" 
+                      data-pnj-name="<%= @pnj.name %>">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+                </svg>
+                Supprimer
+              </button>
+            </div>
+          <% end %>
+        </div>
+      </div>
+      
+      <!-- Section de droite: description et données supplémentaires -->
+      <div class="w-full md:w-2/3 p-6">
+        <h2 class="text-xl cyber-font text-cyan-400 mb-4">Description</h2>
+        <div class="bg-gray-800 p-4 rounded-lg mb-6">
+          <p class="text-gray-300 whitespace-pre-wrap"><%= @pnj.description %></p>
+        </div>
+        
+        <h2 class="text-xl cyber-font text-cyan-400 mb-4">Utilisations dans des quêtes</h2>
+        <% quest_steps = @pnj.quest_steps.includes(:quest) %>
+        
+        <% if quest_steps.any? %>
+          <div class="space-y-4">
+            <% quest_steps.each do |step| %>
+              <div class="bg-gray-800 p-4 rounded-lg border border-gray-700">
+                <div class="flex justify-between">
+                  <div>
+                    <h3 class="text-white font-medium mb-1"><%= step.quest.title %></h3>
+                    <p class="text-gray-400 text-sm">Étape <%= step.step_number %>: <%= step.description %></p>
+                  </div>
+                  
+                  <div class="flex items-start">
+                    <span class="bg-purple-900 text-purple-300 text-xs px-2 py-1 rounded-full">
+                      Combat
+                    </span>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <div class="bg-gray-800 p-4 rounded-lg text-center">
+            <p class="text-gray-400">Ce PNJ n'est pas encore utilisé dans des quêtes.</p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+    
+  </div>
+</div>
+
+<% if @pnj.model_path.present? %>
+  <!-- Balises script pour Three.js -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.135.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.135.0/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.135.0/examples/js/controls/OrbitControls.js"></script>
+
+  <script>
+    // Script pour charger le modèle 3D avec Three.js
+    document.addEventListener('DOMContentLoaded', function() {
+      const modelPreview = document.getElementById('model-preview');
+      if (!modelPreview) return;
+      
+      // Assurer que le conteneur a une hauteur suffisante
+      if (modelPreview.clientHeight === 0) {
+        modelPreview.style.height = '400px';
+      }
+      
+      // Configuration Three.js
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x1f2937);
+      
+      // Créer un sol simple
+      const groundGeometry = new THREE.CircleGeometry(10, 32);
+      const groundMaterial = new THREE.MeshStandardMaterial({ 
+        color: 0x333333, // Couleur gris foncé
+        roughness: 0.8,
+        metalness: 0.2
+      });
+      const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+      ground.rotation.x = -Math.PI / 2; // Le faire pivoter pour qu'il soit horizontal
+      ground.position.y = -0.01; // Légèrement sous le niveau 0
+      ground.receiveShadow = true;
+      scene.add(ground);
+      
+      // Caméra
+      const camera = new THREE.PerspectiveCamera(75, modelPreview.clientWidth / modelPreview.clientHeight, 0.1, 1000);
+      camera.position.set(0, 1, 3);
+      
+      // Rendu
+      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(modelPreview.clientWidth, modelPreview.clientHeight);
+      renderer.setPixelRatio(window.devicePixelRatio);
+      renderer.shadowMap.enabled = true;
+      modelPreview.appendChild(renderer.domElement);
+      
+      // Contrôles
+      const controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.25;
+      
+      // Lumières
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.3);
+      scene.add(ambientLight);
+      
+      const directionalLight = new THREE.DirectionalLight(0xffffff, 1.0);
+      directionalLight.position.set(5, 5, 5);
+      directionalLight.castShadow = true;
+      scene.add(directionalLight);
+      
+      const pointLight = new THREE.PointLight(0xffffff, 1.0);
+      pointLight.position.set(-5, 5, 5);
+      scene.add(pointLight);
+      
+      // Ajout d'une lumière frontale pour mieux voir les modèles
+      const frontLight = new THREE.PointLight(0xffffff, 0.8);
+      frontLight.position.set(0, 1, 5);
+      scene.add(frontLight);
+      
+      // Charger le modèle
+      const loader = new THREE.GLTFLoader();
+      
+      // Variable pour suivre si le modèle est chargé
+      let modelLoaded = false;
+      
+      loader.load(
+        '<%= @pnj.model_path %>',
+        function(gltf) {
+          modelLoaded = true;
+          const model = gltf.scene;
+          
+          // Activer les ombres
+          model.traverse(function(node) {
+            if (node.isMesh) {
+              node.castShadow = true;
+              node.receiveShadow = true;
+            }
+          });
+          
+          // Calculer la boîte englobante pour dimensionner correctement
+          const box = new THREE.Box3().setFromObject(model);
+          const size = box.getSize(new THREE.Vector3());
+          const center = box.getCenter(new THREE.Vector3());
+          
+          // Ajuster l'échelle en fonction du modèle
+          let scale = 0.5; // Échelle par défaut
+          
+          // Liste de modèles avec échelles personnalisées
+          const customScales = {
+            '/models/warrior.glb': 0.7,
+            '/models/archer.glb': 0.6,
+            '/models/mage.glb': 0.5,
+            '/models/robot.glb': 0.4,
+            '/models/cyborg.glb': 0.6,
+            '/models/drone.glb': 0.3
+          };
+          
+          // Ajuster l'échelle selon le modèle
+          if (customScales['<%= @pnj.model_path %>']) {
+            scale = customScales['<%= @pnj.model_path %>'];
+          } else if ('<%= @pnj.model_path %>'.includes('/uploads/')) {
+            // Pour les modèles uploadés, utiliser une échelle par défaut
+            scale = 0.5;
+          }
+          
+          model.scale.set(scale, scale, scale);
+          
+          // Recalculer la boîte englobante après mise à l'échelle
+          box.setFromObject(model);
+          const newCenter = box.getCenter(new THREE.Vector3());
+          
+          // Positionner le modèle au centre de la scène
+          model.position.x = -newCenter.x;
+          model.position.y = -box.min.y; // Position Y pour que le modèle soit sur le sol
+          model.position.z = -newCenter.z;
+          
+          scene.add(model);
+          
+          // Ajuster la position de la caméra en fonction de la taille du modèle
+          const newSize = box.getSize(new THREE.Vector3());
+          const maxDim = Math.max(newSize.x, newSize.y, newSize.z);
+          const fov = camera.fov * (Math.PI / 180);
+          let cameraDistance = (maxDim / 2) / Math.tan(fov / 2) * 1.5; // 1.5x pour avoir une marge
+          
+          // Limiter la distance pour les petits modèles
+          cameraDistance = Math.max(cameraDistance, 2);
+          
+          // Placer la caméra en vue 3/4
+          camera.position.set(
+            cameraDistance * 0.7,               // Position X
+            newCenter.y + (newSize.y * 0.3),    // Position Y
+            cameraDistance * 0.7                // Position Z
+          );
+          
+          // Ajuster la cible des contrôles
+          controls.target.set(0, newCenter.y, 0);
+          controls.update();
+          
+          // Animation
+          function animate() {
+            requestAnimationFrame(animate);
+            
+            // Rotation lente du modèle
+            if (model) {
+              model.rotation.y += 0.005;
+            }
+            
+            controls.update();
+            renderer.render(scene, camera);
+          }
+          
+          animate();
+        },
+        function(xhr) {
+          // Progrès de chargement
+          console.log((xhr.loaded / xhr.total * 100) + '% chargé');
+        },
+        function(error) {
+          // Gestion des erreurs
+          console.error('Une erreur est survenue lors du chargement du modèle', error);
+          
+          // Afficher un message d'erreur dans le conteneur
+          modelPreview.innerHTML = `
+            <div class="flex items-center justify-center h-full bg-gray-700">
+              <div class="text-center text-red-400">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-24 w-24 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                <p class="mt-2">Erreur de chargement du modèle 3D</p>
+                <p class="text-sm mt-1">Chemin: <%= @pnj.model_path %></p>
+              </div>
+            </div>
+          `;
+        }
+      );
+      
+      // Gestion du redimensionnement de la fenêtre
+      window.addEventListener('resize', function() {
+        if (!modelPreview) return;
+        
+        camera.aspect = modelPreview.clientWidth / modelPreview.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(modelPreview.clientWidth, modelPreview.clientHeight);
+      });
+      
+      // Sécurité en cas de problème de chargement
+      setTimeout(function() {
+        if (!modelLoaded) {
+          console.error('Timeout du chargement du modèle');
+          
+          // Afficher un message d'erreur dans le conteneur
+          modelPreview.innerHTML = `
+            <div class="flex items-center justify-center h-full bg-gray-700">
+              <div class="text-center text-yellow-400">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-24 w-24 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <p class="mt-2">Le chargement du modèle 3D prend plus de temps que prévu</p>
+                <p class="text-sm mt-1">Essayez de rafraîchir la page</p>
+              </div>
+            </div>
+          `;
+        }
+      }, 15000); // 15 secondes de timeout
+    });
+  </script>
+<% end %>
+
+<!-- Modale de confirmation de suppression -->
+<div id="confirmationModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center">
+  <div class="absolute inset-0 bg-gray-900 bg-opacity-75"></div>
+  
+  <div class="relative bg-[#1e2637] border-2 border-cyan-400 rounded-xl w-full max-w-md p-8 shadow-2xl transform transition-all scale-90 opacity-0 z-[101]" id="modalContent">
+    <div class="text-center">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-24 w-24 mx-auto text-white mb-6" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2L1 21h22L12 2z M12 18a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z M11 15V9h2v6h-2z"/>
+      </svg>
+      
+      <h3 class="text-2xl font-medium text-cyan-400 mb-4">Confirmation</h3>
+      <p class="text-gray-300 mb-8 text-lg" id="modalMessage">Êtes-vous sûr de vouloir supprimer ce PNJ ?</p>
+      
+      <%= form_with url: "", method: :delete, id: "deleteForm" do %>
+        <div class="flex justify-center space-x-6">
+          <%= submit_tag "Supprimer", class: "bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-3 rounded-lg transition transform hover:-translate-y-1 focus:outline-none" %>
+          
+          <button type="button" id="cancelButton" class="bg-gray-700 hover:bg-gray-600 text-gray-300 font-bold px-6 py-3 rounded-lg transition transform hover:-translate-y-1 focus:outline-none">
+            Annuler
+          </button>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const modal = document.getElementById('confirmationModal');
+    const modalContent = document.getElementById('modalContent');
+    const modalMessage = document.getElementById('modalMessage');
+    const deleteForm = document.getElementById('deleteForm');
+    const cancelBtn = document.getElementById('cancelButton');
+    const deleteButtons = document.querySelectorAll('.delete-button');
+    
+    deleteButtons.forEach(button => {
+      button.addEventListener('click', function() {
+        const pnjId = this.dataset.pnjId;
+        const pnjName = this.dataset.pnjName;
+        
+        modalMessage.textContent = `Êtes-vous sûr de vouloir supprimer le PNJ "${pnjName}" ?`;
+        deleteForm.action = `/pnjs/${pnjId}`;
+        
+        document.body.style.overflow = 'hidden';
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        
+        setTimeout(() => {
+          modalContent.classList.remove('scale-90', 'opacity-0');
+          modalContent.classList.add('scale-100', 'opacity-100');
+        }, 10);
+      });
+    });
+    
+    cancelBtn.addEventListener('click', function() {
+      closeModal();
+    });
+    
+    function closeModal() {
+      modalContent.classList.remove('scale-100', 'opacity-100');
+      modalContent.classList.add('scale-90', 'opacity-0');
+      
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.body.style.overflow = '';
+      }, 200);
+    }
+    
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+        closeModal();
+      }
+    });
+  });
+</script>

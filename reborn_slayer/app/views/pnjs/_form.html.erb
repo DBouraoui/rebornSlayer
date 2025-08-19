@@ -1,0 +1,382 @@
+<%= form_with(model: @pnj, local: true, class: "w-full", html: { multipart: true }) do |form| %>
+  <% if @pnj.errors.any? %>
+    <div class="bg-red-900 text-white p-4 rounded-lg mb-6">
+      <h2 class="font-bold mb-2">
+        <%= pluralize(@pnj.errors.count, "erreur") %> ont empêché ce PNJ d'être sauvegardé:
+      </h2>
+      <ul class="list-disc pl-5">
+        <% @pnj.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <!-- Colonne de gauche -->
+    <div>
+      <div class="mb-6">
+        <%= form.label :name, "Nom", class: "block text-cyan-400 mb-2" %>
+        <%= form.text_field :name, class: "w-full bg-gray-800 border border-gray-700 focus:border-purple-500 focus:ring focus:ring-purple-500 focus:ring-opacity-50 rounded-lg px-4 py-2 text-white" %>
+      </div>
+      
+      <div class="grid grid-cols-2 gap-4 mb-6">
+        <div>
+          <%= form.label :health, "Points de vie", class: "block text-cyan-400 mb-2" %>
+          <%= form.number_field :health, min: 1, class: "w-full bg-gray-800 border border-gray-700 focus:border-purple-500 focus:ring focus:ring-purple-500 focus:ring-opacity-50 rounded-lg px-4 py-2 text-white" %>
+        </div>
+        
+        <div>
+          <%= form.label :strength, "Force", class: "block text-cyan-400 mb-2" %>
+          <%= form.number_field :strength, min: 1, class: "w-full bg-gray-800 border border-gray-700 focus:border-purple-500 focus:ring focus:ring-purple-500 focus:ring-opacity-50 rounded-lg px-4 py-2 text-white" %>
+        </div>
+      </div>
+      
+      <div class="grid grid-cols-2 gap-4 mb-6">
+        <div>
+          <%= form.label :defense, "Défense", class: "block text-cyan-400 mb-2" %>
+          <%= form.number_field :defense, min: 1, class: "w-full bg-gray-800 border border-gray-700 focus:border-purple-500 focus:ring focus:ring-purple-500 focus:ring-opacity-50 rounded-lg px-4 py-2 text-white" %>
+        </div>
+        
+        <div>
+          <%= form.label :speed, "Vitesse", class: "block text-cyan-400 mb-2" %>
+          <%= form.number_field :speed, min: 1, class: "w-full bg-gray-800 border border-gray-700 focus:border-purple-500 focus:ring focus:ring-purple-500 focus:ring-opacity-50 rounded-lg px-4 py-2 text-white" %>
+        </div>
+      </div>
+      
+      <div class="grid grid-cols-2 gap-4 mb-6">
+        <div>
+          <%= form.label :level, "Niveau", class: "block text-cyan-400 mb-2" %>
+          <%= form.number_field :level, min: 1, class: "w-full bg-gray-800 border border-gray-700 focus:border-purple-500 focus:ring focus:ring-purple-500 focus:ring-opacity-50 rounded-lg px-4 py-2 text-white" %>
+        </div>
+        
+        <div>
+          <%= form.label :super_attack_power, "Puissance spéciale", class: "block text-cyan-400 mb-2" %>
+          <%= form.number_field :super_attack_power, min: 1, class: "w-full bg-gray-800 border border-gray-700 focus:border-purple-500 focus:ring focus:ring-purple-500 focus:ring-opacity-50 rounded-lg px-4 py-2 text-white" %>
+        </div>
+      </div>
+      
+      <div class="mb-6">
+        <p class="block text-cyan-400 mb-2">Apparence visuelle</p>
+        <div class="bg-gray-800 p-4 rounded-lg border border-gray-700">
+          
+          <!-- Option 1: Image 2D -->
+          <div class="flex items-center mb-4">
+            <input type="radio" id="use-avatar" name="visual_type" value="avatar" class="mr-2">
+            <label for="use-avatar" class="text-white cursor-pointer">Utiliser une image 2D</label>
+          </div>
+          
+          <div id="avatar-section" class="ml-6 mb-4 hidden">
+            <div class="flex items-center">
+              <label class="flex-1 flex items-center justify-center bg-gray-700 border border-gray-600 hover:border-purple-500 hover:bg-gray-600 rounded-lg px-4 py-2 cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span class="text-white">Importer une image</span>
+                <%= form.file_field :avatar, accept: "image/*", class: "hidden", id: "avatar-upload" %>
+              </label>
+            </div>
+            
+            <div id="avatar-preview-container" class="mt-3 h-32 bg-gray-700 border border-gray-600 rounded-lg overflow-hidden flex items-center justify-center hidden">
+              <img src="" alt="Aperçu de l'avatar" id="avatar-preview" class="h-full object-contain">
+            </div>
+          </div>
+          
+          <!-- Option 2: Modèles prédéfinis -->
+          <div class="flex items-center mb-4">
+            <input type="radio" id="use-preset-model" name="visual_type" value="preset_model" class="mr-2">
+            <label for="use-preset-model" class="text-white cursor-pointer">Utiliser un modèle 3D prédéfini</label>
+          </div>
+          
+          <div id="preset-model-section" class="ml-6 mb-4 hidden">
+            <div class="grid grid-cols-2 gap-3">
+              <label class="preset-model-option cursor-pointer">
+                <input type="radio" name="preset_model" value="/models/dbz/goku.glb" class="hidden">
+                <div class="border-2 border-gray-600 hover:border-purple-500 rounded-lg p-3 text-center transition-all">
+                  <div class="text-2xl mb-1">🥋</div>
+                  <div class="text-sm text-white">Goku</div>
+                </div>
+              </label>
+              
+              <label class="preset-model-option cursor-pointer">
+                <input type="radio" name="preset_model" value="/models/naruto/naruto_sage.glb" class="hidden">
+                <div class="border-2 border-gray-600 hover:border-purple-500 rounded-lg p-3 text-center transition-all">
+                  <div class="text-2xl mb-1">🍥</div>
+                  <div class="text-sm text-white">Naruto</div>
+                </div>
+              </label>
+              
+              <label class="preset-model-option cursor-pointer">
+                <input type="radio" name="preset_model" value="/models/bleach/bleach_ros_ichigo_substitute_shinigami.glb" class="hidden">
+                <div class="border-2 border-gray-600 hover:border-purple-500 rounded-lg p-3 text-center transition-all">
+                  <div class="text-2xl mb-1">⚔️</div>
+                  <div class="text-sm text-white">Ichigo</div>
+                </div>
+              </label>
+              
+              <label class="preset-model-option cursor-pointer">
+                <input type="radio" name="preset_model" value="/models/one_piece/monkey_d_luffy.glb" class="hidden">
+                <div class="border-2 border-gray-600 hover:border-purple-500 rounded-lg p-3 text-center transition-all">
+                  <div class="text-2xl mb-1">🏴‍☠️</div>
+                  <div class="text-sm text-white">Luffy</div>
+                </div>
+              </label>
+              
+              <label class="preset-model-option cursor-pointer">
+                <input type="radio" name="preset_model" value="/models/hunterxhunter/killua.glb" class="hidden">
+                <div class="border-2 border-gray-600 hover:border-purple-500 rounded-lg p-3 text-center transition-all">
+                  <div class="text-2xl mb-1">⚡</div>
+                  <div class="text-sm text-white">Killua</div>
+                </div>
+              </label>
+              
+              <label class="preset-model-option cursor-pointer">
+                <input type="radio" name="preset_model" value="/models/souleater/lord_death.glb" class="hidden">
+                <div class="border-2 border-gray-600 hover:border-purple-500 rounded-lg p-3 text-center transition-all">
+                  <div class="text-2xl mb-1">💀</div>
+                  <div class="text-sm text-white">Lord Death</div>
+                </div>
+              </label>
+            </div>
+          </div>
+          
+          <!-- Option 3: Modèle personnalisé -->
+          <div class="flex items-center mb-4">
+            <input type="radio" id="use-custom-model" name="visual_type" value="custom_model" class="mr-2">
+            <label for="use-custom-model" class="text-white cursor-pointer">Importer un modèle 3D personnalisé</label>
+          </div>
+          
+          <div id="custom-model-section" class="ml-6 hidden">
+            <div class="flex items-center">
+              <label class="flex-1 flex items-center justify-center bg-gray-700 border border-gray-600 hover:border-purple-500 hover:bg-gray-600 rounded-lg px-4 py-2 cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5" />
+                </svg>
+                <span class="text-white">Importer un fichier .glb</span>
+                <%= form.file_field :model_upload, accept: ".glb", class: "hidden", id: "model-upload" %>
+              </label>
+            </div>
+            
+            <div id="model-file-name" class="mt-2 text-sm text-gray-400 hidden"></div>
+            <div id="model-upload-name" class="mt-2 text-sm text-purple-400 hidden"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Colonne de droite -->
+    <div>
+      <div class="mb-6">
+        <%= form.label :description, "Description", class: "block text-cyan-400 mb-2" %>
+        <%= form.text_area :description, rows: 5, class: "w-full bg-gray-800 border border-gray-700 focus:border-purple-500 focus:ring focus:ring-purple-500 focus:ring-opacity-50 rounded-lg px-4 py-2 text-white" %>
+      </div>
+      
+      <div class="mb-6">
+        <%= form.label :special_attack, "Nom de l'attaque spéciale", class: "block text-cyan-400 mb-2" %>
+        <%= form.text_field :special_attack, class: "w-full bg-gray-800 border border-gray-700 focus:border-purple-500 focus:ring focus:ring-purple-500 focus:ring-opacity-50 rounded-lg px-4 py-2 text-white" %>
+      </div>
+      
+      <div class="mb-6">
+        <%= form.label :special_attack_description, "Description de l'attaque spéciale", class: "block text-cyan-400 mb-2" %>
+        <%= form.text_area :special_attack_description, rows: 3, class: "w-full bg-gray-800 border border-gray-700 focus:border-purple-500 focus:ring focus:ring-purple-500 focus:ring-opacity-50 rounded-lg px-4 py-2 text-white" %>
+      </div>
+      
+      <div class="mb-6">
+        <p class="text-gray-400 mb-2">Prévisualisation des dégâts:</p>
+        <div class="bg-gray-900 p-4 rounded-lg border border-gray-700">
+          <div class="flex justify-between items-center">
+            <span class="text-gray-300">Attaque normale</span>
+            <span class="text-cyan-400" id="normal-damage">?</span>
+          </div>
+          <div class="flex justify-between items-center mt-2">
+            <span class="text-gray-300">Attaque spéciale</span>
+            <span class="text-yellow-400" id="special-damage">?</span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Aperçu 3D -->
+      <div class="mb-6">
+        <p class="text-cyan-400 mb-2">Aperçu 3D</p>
+        <div id="model-preview" class="w-full h-64 bg-gray-900 border border-gray-700 rounded-lg flex items-center justify-center">
+          <div class="text-gray-500">Sélectionnez un modèle pour voir l'aperçu</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Champs cachés -->
+  <%= form.hidden_field :visual_type, id: "visual-type-field" %>
+  <%= form.hidden_field :model_path, id: "model-path-field" %>
+  
+  <div class="flex justify-end space-x-4 mt-8">
+    <%= link_to "Annuler", pnjs_path, class: "bg-gray-700 hover:bg-gray-600 text-gray-300 px-6 py-2 rounded-lg transition" %>
+    <%= form.submit @pnj.new_record? ? "Créer le PNJ" : "Mettre à jour le PNJ", class: "bg-gradient-to-r from-purple-600 to-blue-500 hover:from-purple-700 hover:to-blue-600 text-white font-bold px-6 py-2 rounded-lg transition transform hover:-translate-y-1" %>
+  </div>
+<% end %>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Éléments du DOM
+    const useAvatarRadio = document.getElementById('use-avatar');
+    const usePresetModelRadio = document.getElementById('use-preset-model');
+    const useCustomModelRadio = document.getElementById('use-custom-model');
+    
+    const avatarSection = document.getElementById('avatar-section');
+    const presetModelSection = document.getElementById('preset-model-section');
+    const customModelSection = document.getElementById('custom-model-section');
+    
+    const visualTypeField = document.getElementById('visual-type-field');
+    const modelPathField = document.getElementById('model-path-field');
+    
+    // Déterminer l'état initial basé sur les données existantes
+    function initializeForm() {
+      const currentModelPath = '<%= @pnj.model_path %>';
+      const currentAvatar = '<%= @pnj.avatar.present? %>' === 'true';
+      
+      if (currentAvatar && !currentModelPath) {
+        useAvatarRadio.checked = true;
+      } else if (currentModelPath && currentModelPath.startsWith('/models/')) {
+        usePresetModelRadio.checked = true;
+        // Sélectionner le bon modèle prédéfini
+        const presetInput = document.querySelector(`input[name="preset_model"][value="${currentModelPath}"]`);
+        if (presetInput) {
+          presetInput.checked = true;
+          presetInput.closest('.preset-model-option').querySelector('div').classList.add('border-purple-500', 'bg-purple-900');
+        }
+      } else if (currentModelPath) {
+        useCustomModelRadio.checked = true;
+        document.getElementById('model-file-name').textContent = `Fichier actuel: ${currentModelPath.split('/').pop()}`;
+        document.getElementById('model-file-name').classList.remove('hidden');
+      } else {
+        // Par défaut, sélectionner image 2D
+        useAvatarRadio.checked = true;
+      }
+      
+      updateSections();
+    }
+    
+    // Fonction pour mettre à jour la visibilité des sections
+    function updateSections() {
+      // Réinitialiser toutes les sections
+      avatarSection.classList.add('hidden');
+      presetModelSection.classList.add('hidden');
+      customModelSection.classList.add('hidden');
+      
+      if (useAvatarRadio.checked) {
+        avatarSection.classList.remove('hidden');
+        visualTypeField.value = 'avatar';
+        modelPathField.value = '';
+      } else if (usePresetModelRadio.checked) {
+        presetModelSection.classList.remove('hidden');
+        visualTypeField.value = 'preset_model';
+        
+        // Vérifier si un modèle prédéfini est sélectionné
+        const selectedPreset = document.querySelector('input[name="preset_model"]:checked');
+        if (selectedPreset) {
+          modelPathField.value = selectedPreset.value;
+        }
+      } else if (useCustomModelRadio.checked) {
+        customModelSection.classList.remove('hidden');
+        visualTypeField.value = 'custom_model';
+      }
+    }
+    
+    // Initialiser le formulaire
+    initializeForm();
+    
+    // Ajouter des écouteurs d'événements
+    useAvatarRadio.addEventListener('change', updateSections);
+    usePresetModelRadio.addEventListener('change', updateSections);
+    useCustomModelRadio.addEventListener('change', updateSections);
+    
+    // Gestion des modèles prédéfinis
+    document.querySelectorAll('input[name="preset_model"]').forEach(input => {
+      input.addEventListener('change', function() {
+        // Réinitialiser tous les styles
+        document.querySelectorAll('.preset-model-option div').forEach(div => {
+          div.classList.remove('border-purple-500', 'bg-purple-900');
+        });
+        
+        // Appliquer le style au modèle sélectionné
+        if (this.checked) {
+          this.closest('.preset-model-option').querySelector('div').classList.add('border-purple-500', 'bg-purple-900');
+          modelPathField.value = this.value;
+        }
+      });
+    });
+    
+    // Prévisualisation de l'avatar
+    const avatarInput = document.getElementById('avatar-upload');
+    const avatarPreview = document.getElementById('avatar-preview');
+    const previewContainer = document.getElementById('avatar-preview-container');
+    
+    if (avatarInput) {
+      avatarInput.addEventListener('change', function() {
+        if (this.files && this.files[0]) {
+          const reader = new FileReader();
+          
+          reader.onload = function(e) {
+            avatarPreview.src = e.target.result;
+            previewContainer.classList.remove('hidden');
+          };
+          
+          reader.readAsDataURL(this.files[0]);
+        }
+      });
+    }
+    
+    // Affichage du nom de fichier du modèle 3D
+    const modelUpload = document.getElementById('model-upload');
+    const modelUploadName = document.getElementById('model-upload-name');
+    
+    if (modelUpload) {
+      modelUpload.addEventListener('change', function() {
+        if (this.files && this.files[0]) {
+          modelUploadName.textContent = `Fichier sélectionné: ${this.files[0].name}`;
+          modelUploadName.classList.remove('hidden');
+          
+          // Cacher l'ancien nom de fichier
+          document.getElementById('model-file-name').classList.add('hidden');
+        }
+      });
+    }
+    
+    // Calcul de dégâts
+    const strengthInput = document.querySelector('input[name="pnj[strength]"]');
+    const levelInput = document.querySelector('input[name="pnj[level]"]');
+    const normalDamageDisplay = document.getElementById('normal-damage');
+    const specialDamageDisplay = document.getElementById('special-damage');
+    
+    function updateDamageCalculations() {
+      const strength = parseInt(strengthInput.value) || 0;
+      const level = parseInt(levelInput.value) || 0;
+      
+      // Simuler les formules du modèle
+      const normalDamage = strength + ' à ' + (strength + 5);
+      const specialDamage = Math.round(strength * 1.5 + level * 2);
+      
+      normalDamageDisplay.textContent = normalDamage;
+      specialDamageDisplay.textContent = specialDamage;
+    }
+    
+    if (strengthInput && levelInput) {
+      strengthInput.addEventListener('input', updateDamageCalculations);
+      levelInput.addEventListener('input', updateDamageCalculations);
+      
+      // Mise à jour initiale
+      updateDamageCalculations();
+    }
+  });
+</script>
+
+<style>
+  .preset-model-option div {
+    transition: all 0.3s ease;
+  }
+  
+  .preset-model-option:hover div {
+    border-color: #a855f7;
+    background-color: rgba(147, 51, 234, 0.1);
+  }
+</style>

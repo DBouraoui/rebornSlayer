@@ -1,0 +1,153 @@
+<div class="container mx-auto px-4 py-8">
+  <div class="flex justify-between items-center mb-8">
+    <h1 class="text-3xl cyber-font text-cyan-400 neon-text">🏪 Marketplace</h1>
+    <div class="flex gap-4 items-center">
+      <%= link_to my_sales_marketplace_index_path, class: "px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-md transition" do %>
+        📦 Mes ventes
+      <% end %>
+      
+      <!-- Sélecteur de personnage -->
+      <% if current_user.characters.count > 1 %>
+        <%= form_with url: marketplace_index_path, method: :get, local: true, class: "flex items-center gap-2" do |form| %>
+          <%= form.select :character_id, 
+              options_from_collection_for_select(current_user.characters, :id, :name, @current_character.id),
+              { prompt: false },
+              { class: "bg-gray-700 text-white rounded px-3 py-2", onchange: "this.form.submit();" } %>
+        <% end %>
+      <% end %>
+      
+      <div class="text-yellow-400 font-bold">
+        💰 <%= @current_character.money %> pièces d'or
+      </div>
+    </div>
+  </div>
+
+  <!-- Filtres -->
+  <div class="bg-gray-800 p-4 rounded-lg mb-6 border border-purple-500">
+    <%= form_with url: marketplace_index_path, method: :get, local: true, class: "flex flex-wrap gap-4 items-end" do |form| %>
+      <%= form.hidden_field :character_id, value: @current_character.id %>
+      
+      <div>
+        <%= form.label :item_type, "Type d'objet", class: "block text-sm text-gray-300 mb-1" %>
+        <%= form.select :item_type, 
+            options_for_select([['Tous', ''], ['Casque', 'head'], ['Arme', 'weapon'], ['Bouclier', 'shield']], params[:item_type]),
+            {}, 
+            { class: "bg-gray-700 text-white rounded px-3 py-2" } %>
+      </div>
+      
+      <div>
+        <%= form.label :max_price, "Prix maximum", class: "block text-sm text-gray-300 mb-1" %>
+        <%= form.number_field :max_price, 
+            value: params[:max_price], 
+            placeholder: "Prix max",
+            class: "bg-gray-700 text-white rounded px-3 py-2 w-32" %>
+      </div>
+      
+      <div>
+        <%= form.label :sort, "Trier par", class: "block text-sm text-gray-300 mb-1" %>
+        <%= form.select :sort,
+            options_for_select([['Plus récent', ''], ['Prix croissant', 'price_asc'], ['Prix décroissant', 'price_desc']], params[:sort]),
+            {},
+            { class: "bg-gray-700 text-white rounded px-3 py-2" } %>
+      </div>
+      
+      <%= form.submit "Filtrer", class: "px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded transition" %>
+      <%= link_to "Réinitialiser", marketplace_index_path(character_id: @current_character.id), class: "px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded transition" %>
+    <% end %>
+  </div>
+
+  <!-- Liste des objets -->
+  <% if @marketplace_items.any? %>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      <% @marketplace_items.each do |marketplace_item| %>
+        <div class="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden hover:border-cyan-400 transition-colors">
+          <!-- Image de l'objet -->
+          <div class="h-48 bg-gray-700 flex items-center justify-center">
+            <% if marketplace_item.item.image.present? %>
+              <%= image_tag marketplace_item.item.image, class: "max-h-full max-w-full object-contain" %>
+            <% else %>
+              <div class="text-gray-500 text-6xl">
+                <%= case marketplace_item.item.item_type
+                    when 'head' then '👑'
+                    when 'weapon' then '⚔️'
+                    when 'shield' then '🛡️'
+                    else '📦'
+                    end %>
+              </div>
+            <% end %>
+          </div>
+          
+          <!-- Informations de l'objet -->
+          <div class="p-4">
+            <h3 class="text-lg font-bold text-white mb-2"><%= marketplace_item.item.name %></h3>
+            
+            <!-- Statistiques -->
+            <div class="text-sm text-gray-300 mb-3 space-y-1">
+              <% if marketplace_item.item.health_bonus > 0 %>
+                <div>❤️ Vie: +<%= marketplace_item.item.health_bonus %></div>
+              <% end %>
+              <% if marketplace_item.item.strength_bonus > 0 %>
+                <div>⚔️ Force: +<%= marketplace_item.item.strength_bonus %></div>
+              <% end %>
+              <% if marketplace_item.item.defense_bonus > 0 %>
+                <div>🛡️ Défense: +<%= marketplace_item.item.defense_bonus %></div>
+              <% end %>
+              <% if marketplace_item.item.speed_bonus > 0 %>
+                <div>💨 Vitesse: +<%= marketplace_item.item.speed_bonus %></div>
+              <% end %>
+            </div>
+            
+            <!-- Vendeur et prix -->
+            <div class="flex justify-between items-center mb-3">
+              <div class="text-sm text-gray-400">
+                Par: <span class="text-cyan-400"><%= marketplace_item.seller.name %></span>
+              </div>
+              <div class="text-lg font-bold text-yellow-400">
+                💰 <%= marketplace_item.price %>
+              </div>
+            </div>
+            
+            <!-- Description -->
+            <% if marketplace_item.description.present? %>
+              <p class="text-sm text-gray-300 mb-3"><%= truncate(marketplace_item.description, length: 100) %></p>
+            <% end %>
+            
+            <!-- Actions -->
+            <div class="flex gap-2">
+              <%= link_to marketplace_path(marketplace_item), class: "flex-1 text-center px-3 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded text-sm transition" do %>
+                👁️ Voir
+              <% end %>
+              
+              <% if marketplace_item.can_be_sold_to?(@current_character) %>
+                <%= button_to buy_marketplace_path(marketplace_item), method: :post, 
+                    params: { character_id: @current_character.id },
+                    class: "flex-1 px-3 py-2 bg-green-600 hover:bg-green-700 text-white rounded text-sm transition",
+                    confirm: "Acheter cet objet pour #{marketplace_item.price} pièces d'or ?" do %>
+                  💰 Acheter
+                <% end %>
+              <% elsif marketplace_item.seller == @current_character %>
+                <div class="flex-1 px-3 py-2 bg-purple-600 text-white rounded text-sm text-center">
+                  📦 Votre objet
+                </div>
+              <% elsif @current_character.money < marketplace_item.price %>
+                <div class="flex-1 px-3 py-2 bg-red-600 text-white rounded text-sm text-center" title="Fonds insuffisants">
+                  💸 Trop cher
+                </div>
+              <% else %>
+                <div class="flex-1 px-3 py-2 bg-gray-500 text-white rounded text-sm text-center">
+                  ❌ Indisponible
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="bg-gray-800 p-8 rounded-lg text-center border border-gray-700">
+      <div class="text-6xl mb-4">🏪</div>
+      <h2 class="text-xl text-gray-300 mb-2">Aucun objet en vente</h2>
+      <p class="text-gray-400">Il n'y a actuellement aucun objet correspondant à vos critères.</p>
+    </div>
+  <% end %>
+</div>

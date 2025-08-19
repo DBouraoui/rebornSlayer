@@ -1,0 +1,233 @@
+<!-- Modal Inventaire -->
+<div id="inventoryModal" class="fixed inset-0 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+  <div class="bg-orange-900/90 backdrop-blur-md rounded-2xl border border-orange-500/30 shadow-2xl max-w-5xl w-full max-h-[90vh] overflow-hidden animate-modal-enter">
+    <!-- Header Inventaire -->
+    <div class="flex items-center justify-between p-6 border-b border-orange-500/30">
+      <h2 class="text-2xl font-bold text-white flex items-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mr-3 text-orange-400" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M10 2a4 4 0 00-4 4v1H5a1 1 0 00-.994.89l-1 9A1 1 0 004 18h12a1 1 0 00.994-1.11l-1-9A1 1 0 0015 7h-1V6a4 4 0 00-4-4zm2 5V6a2 2 0 10-4 0v1h4zm-6 3a1 1 0 112 0 1 1 0 01-2 0zm7-1a1 1 0 100 2 1 1 0 000-2z" clip-rule="evenodd" />
+        </svg>
+        Inventaire et Équipement
+      </h2>
+      <button onclick="toggleInventoryModal()" class="text-gray-400 hover:text-white transition-colors p-2 rounded-full hover:bg-orange-800/50">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    
+    <!-- Content Inventaire -->
+    <div class="p-6 overflow-y-auto max-h-[calc(90vh-120px)]">
+      <!-- Section des items équipés -->
+      <div class="mb-8">
+        <h3 class="text-xl font-semibold text-white mb-4 flex items-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2 text-purple-400" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          Équipement actuel
+        </h3>
+        
+        <div class="grid grid-cols-3 gap-4 max-w-md mx-auto">
+          <!-- Casque -->
+          <div class="equipment-slot" data-slot="head">
+            <div class="aspect-square bg-gray-800/50 border-2 border-dashed border-gray-600 rounded-lg flex flex-col items-center justify-center p-4 hover:border-purple-400 transition-colors cursor-pointer" onclick="openEquipmentModal('head')">
+              <% if @character.inventory&.head_item %>
+                <div class="w-12 h-12 bg-purple-600 rounded-lg flex items-center justify-center mb-2 equipment-item">
+                  <span class="text-2xl">👑</span>
+                </div>
+                <span class="text-xs text-white text-center font-medium"><%= truncate(@character.inventory.head_item.name, length: 12) %></span>
+                <div class="text-xs text-purple-300 mt-1">
+                  <% if @character.inventory.head_item.health_bonus && @character.inventory.head_item.health_bonus > 0 %>❤️+<%= @character.inventory.head_item.health_bonus %><% end %>
+                  <% if @character.inventory.head_item.defense_bonus && @character.inventory.head_item.defense_bonus > 0 %>🛡️+<%= @character.inventory.head_item.defense_bonus %><% end %>
+                </div>
+              <% else %>
+                <div class="w-12 h-12 bg-gray-700 rounded-lg flex items-center justify-center mb-2">
+                  <span class="text-2xl text-gray-500">👑</span>
+                </div>
+                <span class="text-xs text-gray-400 text-center">Casque</span>
+                <span class="text-xs text-gray-500 text-center mt-1">Vide</span>
+              <% end %>
+            </div>
+          </div>
+          
+          <!-- Arme -->
+          <div class="equipment-slot" data-slot="weapon">
+            <div class="aspect-square bg-gray-800/50 border-2 border-dashed border-gray-600 rounded-lg flex flex-col items-center justify-center p-4 hover:border-red-400 transition-colors cursor-pointer" onclick="openEquipmentModal('weapon')">
+              <% if @character.inventory&.weapon_item %>
+                <div class="w-12 h-12 bg-red-600 rounded-lg flex items-center justify-center mb-2 equipment-item">
+                  <span class="text-2xl">⚔️</span>
+                </div>
+                <span class="text-xs text-white text-center font-medium"><%= truncate(@character.inventory.weapon_item.name, length: 12) %></span>
+                <div class="text-xs text-red-300 mt-1">
+                  <% if @character.inventory.weapon_item.strength_bonus && @character.inventory.weapon_item.strength_bonus > 0 %>⚔️+<%= @character.inventory.weapon_item.strength_bonus %><% end %>
+                  <% if @character.inventory.weapon_item.super_attack_bonus && @character.inventory.weapon_item.super_attack_bonus > 0 %>💥+<%= @character.inventory.weapon_item.super_attack_bonus %><% end %>
+                </div>
+              <% else %>
+                <div class="w-12 h-12 bg-gray-700 rounded-lg flex items-center justify-center mb-2">
+                  <span class="text-2xl text-gray-500">⚔️</span>
+                </div>
+                <span class="text-xs text-gray-400 text-center">Arme</span>
+                <span class="text-xs text-gray-500 text-center mt-1">Vide</span>
+              <% end %>
+            </div>
+          </div>
+          
+          <!-- Bouclier -->
+          <div class="equipment-slot" data-slot="shield">
+            <div class="aspect-square bg-gray-800/50 border-2 border-dashed border-gray-600 rounded-lg flex flex-col items-center justify-center p-4 hover:border-blue-400 transition-colors cursor-pointer" onclick="openEquipmentModal('shield')">
+              <% if @character.inventory&.shield_item %>
+                <div class="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center mb-2 equipment-item">
+                  <span class="text-2xl">🛡️</span>
+                </div>
+                <span class="text-xs text-white text-center font-medium"><%= truncate(@character.inventory.shield_item.name, length: 12) %></span>
+                <div class="text-xs text-blue-300 mt-1">
+                  <% if @character.inventory.shield_item.defense_bonus && @character.inventory.shield_item.defense_bonus > 0 %>🛡️+<%= @character.inventory.shield_item.defense_bonus %><% end %>
+                  <% if @character.inventory.shield_item.health_bonus && @character.inventory.shield_item.health_bonus > 0 %>❤️+<%= @character.inventory.shield_item.health_bonus %><% end %>
+                </div>
+              <% else %>
+                <div class="w-12 h-12 bg-gray-700 rounded-lg flex items-center justify-center mb-2">
+                  <span class="text-2xl text-gray-500">🛡️</span>
+                </div>
+                <span class="text-xs text-gray-400 text-center">Bouclier</span>
+                <span class="text-xs text-gray-500 text-center mt-1">Vide</span>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Section des items dans l'inventaire -->
+      <div>
+        <h3 class="text-xl font-semibold text-white mb-4 flex items-center justify-between">
+          <div class="flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2 text-orange-400" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M10 2a4 4 0 00-4 4v1H5a1 1 0 00-.994.89l-1 9A1 1 0 004 18h12a1 1 0 00.994-1.11l-1-9A1 1 0 0015 7h-1V6a4 4 0 00-4-4zm2 5V6a2 2 0 10-4 0v1h4zm-6 3a1 1 0 112 0 1 1 0 01-2 0zm7-1a1 1 0 100 2 1 1 0 000-2z" clip-rule="evenodd" />
+            </svg>
+            Sac à dos
+          </div>
+          <span class="text-sm text-gray-400">
+            <%= @character.inventory&.inventory_items&.count || 0 %>/24 objets
+          </span>
+        </h3>
+        
+        <% if @character.inventory&.inventory_items&.any? %>
+          <div class="grid grid-cols-4 md:grid-cols-6 gap-3 mb-6">
+            <!-- Boucle pour les items possédés -->
+            <% @character.inventory.inventory_items.includes(:item).each do |inventory_item| %>
+              <% item = inventory_item.item %>
+              <% is_equipped = (@character.inventory.head_item == item) || (@character.inventory.weapon_item == item) || (@character.inventory.shield_item == item) %>
+              
+              <div class="inventory-item <%= 'equipped' if is_equipped %> bg-gray-800/60 border-2 border-gray-600 rounded-lg p-3 hover:border-cyan-400 transition-all cursor-pointer relative" 
+                   data-item-id="<%= item.id %>"
+                   data-item-type="<%= item.item_type %>"
+                   data-item-name="<%= item.name %>"
+                   data-health-bonus="<%= item.health_bonus || 0 %>"
+                   data-strength-bonus="<%= item.strength_bonus || 0 %>"
+                   data-defense-bonus="<%= item.defense_bonus || 0 %>"
+                   data-speed-bonus="<%= item.speed_bonus || 0 %>"
+                   data-super-attack-bonus="<%= item.super_attack_bonus || 0 %>"
+                   onclick="openItemModal(<%= item.id %>)">
+                
+                <!-- Badge équipé -->
+                <% if is_equipped %>
+                  <div class="absolute -top-2 -right-2 bg-green-500 text-white text-xs px-2 py-1 rounded-full font-bold">E</div>
+                <% end %>
+                
+                <!-- Icône de l'item -->
+                <div class="aspect-square bg-gray-700 rounded-md flex items-center justify-center mb-2 item-icon">
+                  <span class="text-2xl">
+                    <%= case item.item_type
+                        when 'head' then '👑'
+                        when 'weapon' then '⚔️'
+                        when 'shield' then '🛡️'
+                        else '📦'
+                        end %>
+                  </span>
+                </div>
+                
+                <!-- Nom de l'item -->
+                <div class="text-xs text-white text-center font-medium mb-1">
+                  <%= truncate(item.name, length: 12) %>
+                </div>
+                
+                <!-- Bonus principaux -->
+                <div class="text-xs text-center space-y-1">
+                  <% if item.health_bonus && item.health_bonus > 0 %>
+                    <div class="text-red-400">❤️ +<%= item.health_bonus %></div>
+                  <% end %>
+                  <% if item.strength_bonus && item.strength_bonus > 0 %>
+                    <div class="text-orange-400">⚔️ +<%= item.strength_bonus %></div>
+                  <% end %>
+                  <% if item.defense_bonus && item.defense_bonus > 0 %>
+                    <div class="text-blue-400">🛡️ +<%= item.defense_bonus %></div>
+                  <% end %>
+                  <% if item.speed_bonus && item.speed_bonus > 0 %>
+                    <div class="text-green-400">💨 +<%= item.speed_bonus %></div>
+                  <% end %>
+                  <% if item.super_attack_bonus && item.super_attack_bonus > 0 %>
+                    <div class="text-purple-400">💥 +<%= item.super_attack_bonus %></div>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+            
+            <!-- Slots vides -->
+            <% empty_slots = 24 - (@character.inventory&.inventory_items&.count || 0) %>
+            <% empty_slots.times do %>
+              <div class="aspect-square bg-gray-800/30 border border-gray-700 rounded-lg flex items-center justify-center">
+                <span class="text-gray-600 text-lg">+</span>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <div class="text-center py-8 bg-gray-800/30 rounded-lg">
+            <div class="text-6xl mb-4">🎒</div>
+            <p class="text-gray-400 mb-4">Votre sac à dos est vide</p>
+            <a href="<%= marketplace_index_path(character_id: @character.id) %>" onclick="toggleInventoryModal()" class="inline-block px-6 py-3 bg-gradient-to-r from-orange-500 to-orange-400 text-white rounded-xl font-medium hover:from-orange-400 hover:to-orange-300 transition-all transform hover:scale-105">
+              🛒 Visiter le Marketplace
+            </a>
+          </div>
+        <% end %>
+      </div>
+      
+      <!-- Actions rapides -->
+      <div class="mt-6 flex gap-3 justify-center flex-wrap">
+        <button onclick="unequipAll()" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors">
+          🔄 Tout déséquiper
+        </button>
+        <a href="<%= marketplace_index_path(character_id: @character.id) %>" onclick="toggleInventoryModal()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors">
+          🛒 Marketplace
+        </a>
+        <% if @character.inventory&.inventory_items&.any? %>
+          <button onclick="openSellModal()" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors">
+            💰 Vendre des objets
+          </button>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal pour les détails d'un item -->
+<div id="itemDetailModal" class="fixed inset-0 backdrop-blur-sm z-60 hidden flex items-center justify-center p-4">
+  <div class="bg-gray-900/95 backdrop-blur-md rounded-2xl border border-gray-600 shadow-2xl max-w-md w-full">
+    <div class="p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="itemModalTitle" class="text-xl font-bold text-white"></h3>
+        <button onclick="closeItemModal()" class="text-gray-400 hover:text-white">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      
+      <div id="itemModalContent" class="space-y-4">
+        <!-- Contenu dynamique -->
+      </div>
+      
+      <div id="itemModalActions" class="flex gap-3 mt-6">
+        <!-- Actions dynamiques -->
+      </div>
+    </div>
+  </div>
+</div>

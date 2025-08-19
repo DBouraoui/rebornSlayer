@@ -1,0 +1,13 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  character: one
+  head_item: one
+  weapon_item: one
+  shield_item: one
+
+two:
+  character: two
+  head_item: two
+  weapon_item: two
+  shield_item: two

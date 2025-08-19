@@ -1,0 +1,17 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  character: one
+  npc: one
+  character_won: false
+  is_finished: false
+  character_remaining_health: 1
+  npc_remaining_health: 1
+
+two:
+  character: two
+  npc: two
+  character_won: false
+  is_finished: false
+  character_remaining_health: 1
+  npc_remaining_health: 1

@@ -1,0 +1,431 @@
+<div class="container mx-auto px-4 py-8">
+  <h1 class="text-2xl cyber-font text-cyan-400 mb-8">Créer un nouveau personnage</h1>
+
+  <%= form_with(model: @character, local: true, class: "bg-gray-800 p-6 rounded-lg border border-purple-500") do |form| %>
+    <% if @character.errors.any? %>
+      <div class="bg-red-900/50 p-4 rounded-lg mb-6">
+        <h2 class="text-white"><%= pluralize(@character.errors.count, "erreur") %> :</h2>
+        <ul class="list-disc pl-5 text-red-300">
+          <% @character.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="mb-6">
+      <%= form.label :name, "Nom", class: "block text-gray-300 mb-2" %>
+      <%= form.text_field :name, class: "w-full bg-gray-700 border border-gray-600 rounded py-2 px-3 text-white" %>
+    </div>
+
+    <div class="mb-6">
+  <%= form.label :class_type, "Classe", class: "block text-gray-300 mb-2" %>
+  <%= form.select :class_type, 
+    options_for_select([
+      ["Hunter (Hunter x Hunter)", "hunter"],
+      ["Saiyan (Dragon Ball Z)", "saiyan"],
+      ["Meister (Soul Eater)", "meister"],
+      ["Ninja (Naruto)", "ninja"],
+      ["Shinigami (Bleach)", "shinigami"],
+      ["Pirate (One Piece)", "pirate"]
+    ]), 
+    {}, 
+    class: "w-full bg-gray-700 border border-gray-600 rounded py-2 px-3 text-white",
+    id: "class_type_select" 
+  %>
+
+  <!-- Affichage des statistiques de base -->
+  <div id="class_stats" class="mt-4 bg-gray-700 p-6 rounded-lg text-sm">
+    <h3 class="text-cyan-400 font-bold mb-1">Statistiques de base:</h3>
+    <div id="stats_container">
+      <p class="text-white">Sélectionnez une classe pour voir ses statistiques</p>
+    </div>
+  </div>
+</div>
+
+<!-- JavaScript pour mettre à jour les statistiques selon la classe -->
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const classStats = <%= raw @class_stats.to_json %>;
+    const classSelect = document.getElementById('class_type_select');
+    const statsContainer = document.getElementById('stats_container');
+    
+    // Fonction pour mettre à jour l'affichage des stats
+    function updateStats(classType) {
+      const stats = classStats[classType];
+      if (stats) {
+        statsContainer.innerHTML = `
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <p class="text-gray-300 text-xl"><span class="text-red-400">♥ Santé:</span> ${stats.health}</p>
+              <p class="text-gray-300 text-xl"><span class="text-yellow-400">⚔ Force:</span> ${stats.strength}</p>
+            </div>
+            <div>
+              <p class="text-gray-200 italic text-xl">${stats.description}</p>
+            </div>
+          </div>
+        `;
+      } else {
+        statsContainer.innerHTML = '<p class="text-white">Sélectionnez une classe pour voir ses statistiques</p>';
+      }
+    }
+    
+    // Initialiser avec la classe sélectionnée
+    updateStats(classSelect.value);
+    
+    // Mettre à jour quand la classe change
+    classSelect.addEventListener('change', function() {
+      updateStats(this.value);
+    });
+  });
+</script>
+
+    <div class="mb-6">
+      <%= form.label :avatar, "Choisir un Avatar", class: "block text-gray-300 mb-2" %>
+      <%= form.hidden_field :avatar, id: "selected_model_path" %>
+
+      <!-- Conteneur pour les onglets de modèle -->
+      <div class="mb-4">
+        <div id="model_tabs" class="flex overflow-x-auto space-x-2 border-b border-gray-600">
+          <!-- Les modèles seront affichés ici par JavaScript -->
+        </div>
+      </div>
+      
+      <!-- Conteneur pour le rendu 3D avec hauteur forcée -->
+      <div id="model-preview" class="w-full rounded-lg overflow-hidden mb-4" style="height: 600px;"></div>
+      
+      <!-- Informations pour le debug -->
+      <div class="mt-2 text-white text-center" id="model-status">
+        <%# Statut: <span id="loading-status">Chargement...</span> %>
+      </div>
+      
+      <!-- Bouton pour sélectionner le modèle -->
+      <div class="text-center mt-4">
+        <button type="button" id="select_model_btn" class="px-4 py-2 bg-purple-600 text-white rounded hover:bg-purple-700">
+          Sélectionner ce modèle
+        </button>
+      </div>
+    </div>
+
+    <div class="flex justify-end">
+      <%= form.submit "Créer le personnage", class: "bg-gradient-to-r from-purple-600 to-blue-500 text-white font-bold py-2 px-4 rounded hover:from-purple-700 hover:to-blue-600 transform transition hover:-translate-y-1" %>
+    </div>
+  <% end %>
+
+  <div class="mt-4">
+    <%= link_to "Retour", characters_path, class: "text-purple-400 hover:text-purple-300" %>
+  </div>
+</div>
+
+<!-- Données des modèles intégrées dans la page -->
+<script>
+  // Définir les modèles disponibles par classe
+  const availableModels = {
+    'hunter': <%= Dir.glob(Rails.root.join('public', 'models', 'hunterxhunter', '*.{glb,gltf}')).map { |f| { name: File.basename(f, '.*').gsub('_', ' ').capitalize, path: "/models/hunterxhunter/#{File.basename(f)}" } }.to_json.html_safe %>,
+    'saiyan': <%= Dir.glob(Rails.root.join('public', 'models', 'dbz', '*.{glb,gltf}')).map { |f| { name: File.basename(f, '.*').gsub('_', ' ').capitalize, path: "/models/dbz/#{File.basename(f)}" } }.to_json.html_safe %>,
+    'meister': <%= Dir.glob(Rails.root.join('public', 'models', 'souleater', '*.{glb,gltf}')).map { |f| { name: File.basename(f, '.*').gsub('_', ' ').capitalize, path: "/models/souleater/#{File.basename(f)}" } }.to_json.html_safe %>,
+    'ninja': <%= Dir.glob(Rails.root.join('public', 'models', 'naruto', '*.{glb,gltf}')).map { |f| { name: File.basename(f, '.*').gsub('_', ' ').capitalize, path: "/models/naruto/#{File.basename(f)}" } }.to_json.html_safe %>,
+    'shinigami': <%= Dir.glob(Rails.root.join('public', 'models', 'bleach', '*.{glb,gltf}')).map { |f| { name: File.basename(f, '.*').gsub('_', ' ').capitalize, path: "/models/bleach/#{File.basename(f)}" } }.to_json.html_safe %>,
+    'pirate': <%= Dir.glob(Rails.root.join('public', 'models', 'one_piece', '*.{glb,gltf}')).map { |f| { name: File.basename(f, '.*').gsub('_', ' ').capitalize, path: "/models/one_piece/#{File.basename(f)}" } }.to_json.html_safe %>
+  };
+</script>
+
+<!-- Balises script pour Three.js -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.135.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.135.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.135.0/examples/js/controls/OrbitControls.js"></script>
+
+<script>
+  // Attendre que tout soit chargé
+  window.addEventListener('load', function() {
+    try {
+      const statusElement = document.getElementById('loading-status');
+      const classSelect = document.getElementById('class_type_select');
+      const modelTabsContainer = document.getElementById('model_tabs');
+      const modelPreview = document.getElementById('model-preview');
+      const selectModelBtn = document.getElementById('select_model_btn');
+      const selectedModelPath = document.getElementById('selected_model_path');
+      
+      // statusElement.textContent = 'Initialisation de Three.js...';
+      
+      // Vérifier que le conteneur existe et a des dimensions
+      if (!modelPreview) {
+        console.error('Conteneur introuvable');
+        return;
+      }
+      
+      console.log('Dimensions du conteneur:', modelPreview.clientWidth, modelPreview.clientHeight);
+      
+      // S'assurer que le conteneur a une hauteur
+      if (modelPreview.clientHeight === 0) {
+        modelPreview.style.height = '500px';
+      }
+      
+      // Configuration Three.js
+      const scene = new THREE.Scene();
+      
+      // Créer un fond de ciel (dégradé blanc-bleu)
+      const canvas = document.createElement('canvas');
+      canvas.width = 2;
+      canvas.height = 512;
+      const context = canvas.getContext('2d');
+      
+      // Créer un dégradé blanc-bleu
+    // Créer un dégradé bleu plus sombre vers blanc cassé
+const gradient = context.createLinearGradient(0, 0, 0, 512);
+gradient.addColorStop(0, '#3a80c7'); // Bleu plus sombre en haut
+gradient.addColorStop(1, '#f0f8ff'); // Blanc légèrement bleuté en bas
+context.fillStyle = gradient;
+context.fillRect(0, 0, 2, 512);
+      
+      // Appliquer le dégradé comme fond
+      const texture = new THREE.CanvasTexture(canvas);
+      scene.background = texture;
+      
+      // Créer un sol simple
+      const groundGeometry = new THREE.CircleGeometry(10, 32);
+      const groundMaterial = new THREE.MeshStandardMaterial({ 
+        color: 0xC0C0C0, // Couleur gris clair
+        roughness: 0.8,
+        metalness: 0.2
+      });
+      const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+      ground.rotation.x = -Math.PI / 2; // Le faire pivoter pour qu'il soit horizontal
+      ground.position.y = -0.01; // Légèrement sous le niveau 0
+      ground.receiveShadow = true;
+      scene.add(ground);
+      
+      // Caméra
+      const camera = new THREE.PerspectiveCamera(75, modelPreview.clientWidth / modelPreview.clientHeight, 0.1, 1000);
+      camera.position.set(0, 1, 3);
+      
+      // Rendu
+      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(modelPreview.clientWidth, modelPreview.clientHeight);
+      renderer.setPixelRatio(window.devicePixelRatio);
+      renderer.shadowMap.enabled = true;
+      modelPreview.appendChild(renderer.domElement);
+      
+      // Contrôles
+      const controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.25;
+      
+      // Lumières
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.3);
+      scene.add(ambientLight);
+      
+      const directionalLight = new THREE.DirectionalLight(0xffffff, 1.0);
+      directionalLight.position.set(5, 5, 5);
+      directionalLight.castShadow = true;
+      directionalLight.shadow.mapSize.width = 1024;
+      directionalLight.shadow.mapSize.height = 1024;
+      scene.add(directionalLight);
+      
+      const pointLight = new THREE.PointLight(0xffffff, 1.0);
+      pointLight.position.set(-5, 5, 5);
+      scene.add(pointLight);
+      
+      // Ajout d'une lumière frontale pour mieux voir les modèles
+      const frontLight = new THREE.PointLight(0xffffff, 0.8);
+      frontLight.position.set(0, 1, 5);
+      scene.add(frontLight);
+      
+      // statusElement.textContent = 'Three.js initialisé';
+      
+      // Variables pour le personnage
+      let character;
+      let currentModelPath = '';
+      
+      // Charger un modèle 3D
+      function loadModel(modelPath) {
+        // Si c'est le même modèle, ne pas recharger
+        if (currentModelPath === modelPath && character) return;
+        
+        currentModelPath = modelPath;
+        // statusElement.textContent = 'Chargement du modèle...';
+        
+        // Supprimer l'ancien modèle s'il existe
+        if (character) {
+          scene.remove(character);
+          character = null;
+        }
+        
+        // Loader GLTF
+        const loader = new THREE.GLTFLoader();
+        
+        loader.load(
+          modelPath,
+          function(gltf) {
+            // statusElement.textContent = 'Modèle chargé !';
+            character = gltf.scene;
+            setupCharacter(character, modelPath);
+            
+            // Mettre à jour le chemin du modèle sélectionné
+            selectedModelPath.value = modelPath;
+          },
+          function(xhr) {
+            const percent = Math.floor((xhr.loaded / xhr.total) * 100);
+            // statusElement.textContent = 'Chargement: ' + percent + '%';
+          },
+          function(error) {
+            console.error('Erreur de chargement:', error);
+            // statusElement.textContent = 'Erreur de chargement du modèle';
+          }
+        );
+      }
+      
+      // Configurer le personnage
+      function setupCharacter(model, modelPath) {
+        // Ajouter le personnage à la scène
+        scene.add(model);
+        
+        // Activer les ombres pour le modèle
+        model.traverse(function(node) {
+          if (node.isMesh) {
+            node.castShadow = true;
+            node.receiveShadow = true;
+          }
+        });
+        
+        // Créer une boîte englobante pour déterminer les dimensions du modèle
+        const box = new THREE.Box3().setFromObject(model);
+        const size = box.getSize(new THREE.Vector3());
+        const center = box.getCenter(new THREE.Vector3());
+        
+        // Ajuster l'échelle selon le personnage
+        const characterScales = {
+          '/models/hunterxhunter/killua.glb': 0.7,
+          '/models/hunterxhunter/hisoka.glb': 0.7,
+          '/models/naruto/naruto.glb': 0.5,
+          '/models/bleach/ichigo.glb': 0.5,
+          '/models/dbz/goku.glb': 0.7,
+          '/models/dbz/goku_ssj3.glb': 0.7,
+          '/models/dbz/broly.glb': 0.7,
+          '/models/one_piece/luffy.glb': 0.5,
+          '/models/one_piece/zoro.glb': 0.5,
+          '/models/one_piece/sanji.glb': 0.5,
+          '/models/one_piece/ace.glb': 0.5,
+          '/models/one_piece/mihawk.glb': 0.5,
+          '/models/souleater/death.glb': 0.5,
+        };
+        
+        const scale = characterScales[modelPath] || 0.5;
+        model.scale.set(scale, scale, scale);
+        
+        // Reset position à zéro d'abord
+        model.position.set(0, 0, 0);
+        
+        // Recalculer la boîte englobante après mise à l'échelle
+        box.setFromObject(model);
+        const newCenter = box.getCenter(new THREE.Vector3());
+        const newSize = box.getSize(new THREE.Vector3());
+        
+        // Positionner le modèle au centre de la scène
+        model.position.x = -newCenter.x;
+        
+        // Ajuster la hauteur pour que le personnage soit debout sur le sol
+        model.position.y = -box.min.y;
+        model.position.z = -newCenter.z;
+        
+        // Repositionner la caméra en fonction de la taille du modèle
+        const fov = camera.fov * (Math.PI / 180);
+        const cameraDistance = Math.abs(newSize.y / Math.tan(fov / 2)) * 0.6; // Zoom plus proche
+        
+        // Placer la caméra en vue 3/4 légèrement en hauteur (plus esthétique)
+        camera.position.set(
+          cameraDistance * 0.7,              // Position X pour vue de 3/4 droite
+          newCenter.y + (newSize.y * 0.2),   // Position Y légèrement au-dessus du centre
+          cameraDistance * 0.7               // Position Z
+        );
+        
+        // Faire pointer les contrôles vers le centre du modèle
+        controls.target.set(0, newCenter.y, 0);
+        controls.update();
+      }
+      
+      // Créer les onglets pour les modèles d'une classe
+      function createModelTabs(classType) {
+        // Réinitialiser les onglets
+        modelTabsContainer.innerHTML = '';
+        
+        // Récupérer les modèles disponibles pour la classe
+        const models = availableModels[classType];
+        
+        if (!models || models.length === 0) {
+          // statusElement.textContent = 'Aucun modèle disponible pour cette classe';
+          return;
+        }
+        
+        // Créer les onglets
+        models.forEach((model, index) => {
+          const tab = document.createElement('button');
+          tab.type = 'button';
+          tab.className = index === 0 ? 'px-4 py-2 bg-purple-600 text-white rounded-t' : 'px-4 py-2 bg-gray-700 text-gray-300 hover:bg-gray-600 rounded-t';
+          tab.textContent = model.name;
+          tab.dataset.modelPath = model.path;
+          
+          tab.addEventListener('click', function() {
+            // Mettre à jour les onglets actifs
+            document.querySelectorAll('#model_tabs button').forEach(t => {
+              t.className = 'px-4 py-2 bg-gray-700 text-gray-300 hover:bg-gray-600 rounded-t';
+            });
+            this.className = 'px-4 py-2 bg-purple-600 text-white rounded-t';
+            
+            // Charger le modèle
+            loadModel(this.dataset.modelPath);
+          });
+          
+          modelTabsContainer.appendChild(tab);
+        });
+        
+        // Charger le premier modèle par défaut
+        loadModel(models[0].path);
+      }
+      
+      // Animation
+      function animate() {
+        requestAnimationFrame(animate);
+        controls.update();
+        renderer.render(scene, camera);
+      }
+      
+      // Démarrer l'animation
+      animate();
+      
+      // Redimensionnement de la fenêtre
+      window.addEventListener('resize', function() {
+        if (modelPreview.clientWidth > 0 && modelPreview.clientHeight > 0) {
+          camera.aspect = modelPreview.clientWidth / modelPreview.clientHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(modelPreview.clientWidth, modelPreview.clientHeight);
+        }
+      });
+      
+      // Charger les onglets pour la classe initiale
+      createModelTabs(classSelect.value);
+      
+      // Mettre à jour les onglets quand la classe change
+      classSelect.addEventListener('change', function() {
+        createModelTabs(this.value);
+      });
+      
+      // Gérer le bouton de sélection
+      selectModelBtn.addEventListener('click', function() {
+        // Indication visuelle
+        this.textContent = 'Modèle sélectionné ✓';
+        this.classList.remove('bg-purple-600', 'hover:bg-purple-700');
+        this.classList.add('bg-green-600', 'hover:bg-green-700');
+        
+        setTimeout(() => {
+          this.textContent = 'Sélectionner ce modèle';
+          this.classList.remove('bg-green-600', 'hover:bg-green-700');
+          this.classList.add('bg-purple-600', 'hover:bg-purple-700');
+        }, 1500);
+      });
+    } catch (error) {
+      console.error('Erreur d\'initialisation:', error);
+      document.getElementById('loading-status').textContent = 'Erreur d\'initialisation: ' + error.message;
+    }
+  });
+</script>

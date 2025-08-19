@@ -1,0 +1,148 @@
+<div class="container mx-auto px-4 py-8">
+  <div class="flex justify-between items-center mb-8">
+    <h1 class="text-2xl cyber-font text-cyan-400">Quêtes disponibles</h1>
+    <% if current_user.is_game_master? %>
+      <%= link_to "Nouvelle quête", new_quest_path, class: "bg-gradient-to-r from-purple-600 to-blue-500 text-white font-bold py-2 px-4 rounded hover:from-purple-700 hover:to-blue-600 transform transition hover:-translate-y-1" %>
+    <% end %>
+  </div>
+
+  <% if @quests.empty? %>
+    <div class="bg-gray-800 p-8 rounded-lg border border-purple-500 text-center">
+      <p class="text-gray-300 mb-4">Aucune quête disponible pour le moment.</p>
+      <% if current_user.is_game_master? %>
+        <%= link_to "Créer la première quête", new_quest_path, class: "bg-gradient-to-r from-purple-600 to-blue-500 text-white font-bold py-2 px-4 rounded hover:from-purple-700 hover:to-blue-600" %>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <% @quests.each do |quest| %>
+        <div class="bg-gray-800 rounded-lg overflow-hidden border border-purple-500 hover:border-cyan-400 transition transform hover:-translate-y-1">
+          <div class="h-2 bg-gradient-to-r from-purple-600 to-blue-500"></div>
+          <div class="p-6">
+            <h2 class="text-xl font-bold text-white mb-2"><%= quest.title %></h2>
+            
+            <div class="mb-4">
+              <p class="text-gray-400 text-sm line-clamp-2"><%= quest.description %></p>
+            </div>
+            
+            <div class="flex items-center mb-4">
+              <% if quest.level_requirement.present? %>
+                <div class="bg-gray-700 px-2 py-1 rounded text-xs text-gray-300 mr-2">
+                  Niveau <%= quest.level_requirement %>+
+                </div>
+              <% end %>
+              
+              <% if quest.is_repeatable %>
+                <div class="bg-green-900 px-2 py-1 rounded text-xs text-green-300">
+                  Répétable
+                </div>
+              <% else %>
+                <div class="bg-red-900 px-2 py-1 rounded text-xs text-red-300">
+                  Unique
+                </div>
+              <% end %>
+            </div>
+            
+            <div class="flex justify-between mt-4">
+              <%= link_to "Détails", quest_path(quest), class: "text-purple-400 hover:text-purple-300" %>
+              
+              <% if current_user.is_game_master? %>
+                <%= link_to "Modifier", edit_quest_path(quest), class: "text-cyan-400 hover:text-cyan-300" %>
+                
+                <button type="button" 
+                        class="text-red-400 hover:text-red-300 bg-transparent border-0 cursor-pointer font-medium p-0 hover:underline focus:outline-none open-modal-button" 
+                        data-quest-id="<%= quest.id %>" 
+                        data-quest-title="<%= quest.title %>">
+                  Supprimer
+                </button>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+  
+  <!-- Modale de confirmation de suppression (similaire à celle pour les personnages) -->
+  <% if current_user.is_game_master? %>
+    <div id="confirmationModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center">
+      <div class="absolute inset-0 bg-gray-900 bg-opacity-75"></div>
+      
+      <div class="relative bg-[#1e2637] border-2 border-cyan-400 rounded-xl w-full max-w-md p-8 shadow-2xl transform transition-all scale-90 opacity-0 z-[101]" id="modalContent">
+        <div class="text-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-24 w-24 mx-auto text-white mb-6" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2L1 21h22L12 2z M12 18a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z M11 15V9h2v6h-2z"/>
+          </svg>
+          
+          <h3 class="text-2xl font-medium text-cyan-400 mb-4">Confirmation</h3>
+          <p class="text-gray-300 mb-8 text-lg" id="modalMessage">Êtes-vous sûr de vouloir supprimer cette quête ?</p>
+          
+          <%= form_with url: "", method: :delete, id: "deleteForm" do %>
+            <div class="flex justify-center space-x-6">
+              <%= submit_tag "Supprimer", class: "bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-3 rounded-lg transition transform hover:-translate-y-1 focus:outline-none" %>
+              
+              <button type="button" id="cancelButton" class="bg-gray-700 hover:bg-gray-600 text-gray-300 font-bold px-6 py-3 rounded-lg transition transform hover:-translate-y-1 focus:outline-none">
+                Annuler
+              </button>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+    
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        const modal = document.getElementById('confirmationModal');
+        const modalContent = document.getElementById('modalContent');
+        const modalMessage = document.getElementById('modalMessage');
+        const deleteForm = document.getElementById('deleteForm');
+        const cancelBtn = document.getElementById('cancelButton');
+        const openModalButtons = document.querySelectorAll('.open-modal-button');
+        
+        openModalButtons.forEach(button => {
+          button.addEventListener('click', function() {
+            const questId = this.dataset.questId;
+            const questTitle = this.dataset.questTitle;
+            
+            modalMessage.textContent = `Êtes-vous sûr de vouloir supprimer la quête "${questTitle}" ?`;
+            deleteForm.action = `/quests/${questId}`;
+            
+            document.body.style.overflow = 'hidden';
+            modal.classList.remove('hidden');
+            
+            setTimeout(() => {
+              modalContent.classList.remove('scale-90', 'opacity-0');
+              modalContent.classList.add('scale-100', 'opacity-100');
+            }, 10);
+          });
+        });
+        
+        cancelBtn.addEventListener('click', function() {
+          closeModal();
+        });
+        
+        function closeModal() {
+          modalContent.classList.remove('scale-100', 'opacity-100');
+          modalContent.classList.add('scale-90', 'opacity-0');
+          
+          setTimeout(() => {
+            modal.classList.add('hidden');
+            document.body.style.overflow = '';
+          }, 200);
+        }
+        
+        document.addEventListener('keydown', function(e) {
+          if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+            closeModal();
+          }
+        });
+      });
+    </script>
+    
+    <style>
+      #modalContent {
+        transition: all 0.3s ease-in-out;
+      }
+    </style>
+  <% end %>
+</div>

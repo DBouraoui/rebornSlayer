@@ -1,0 +1,1225 @@
+<div class="min-h-screen w-full p-8" style="background: linear-gradient(to bottom, #1e3a8a, #3b82f6, #1e3a8a);">
+  
+  <!-- Animation en background -->
+  <div class="particles-container"></div>
+  
+  <!-- Conteneur principal -->
+  <div class="p-8 z-10 min-w-full">
+    <!-- En-tête avec navigation -->
+    <div class="flex justify-between items-center ">
+      <h1 class="text-3xl text-white font-bold">Mon Aventure</h1>
+      <%= link_to characters_path, class: "text-white hover:text-blue-400" do %>
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+      <% end %>
+    </div>
+    
+    <!-- Layout principal -->
+    <div class="flex flex-col h-full">
+      <!-- Sélecteur de personnages à gauche -->
+      <div class="fixed left-4 top-32 flex flex-row items-start space-y-4 z-20 ">
+       
+      </div>
+        <% if @character %>
+          <!-- Section centrale pour le modèle 3D et informations -->
+          <div class="flex flex-col items-center mx-auto w-full max-w-6xl">
+            <!-- Nom du personnage au-dessus du modèle 3D -->
+            <div class="text-center mb-4 mt-2 w-full">
+              <h2 class="text-3xl font-bold text-white"><%= @character.name %></h2>
+              <div class="flex justify-center mt-1">
+                <div class="px-3 py-1 rounded-full bg-blue-900/50 text-blue-300 text-sm font-medium mx-1">
+                  <%= @character.class_type.capitalize %>
+                </div>
+                <div class="px-3 py-1 rounded-full bg-blue-900/50 text-blue-300 text-sm font-medium mx-1">
+                  Lv<%= @character.level || 1 %>
+                </div>
+              </div>
+            </div>
+        </div>
+      </div>
+          
+         <!-- Zone modèle 3D -->
+<div class="flex w-full items-center">
+   <div class="flex flex-col space-y-4 gap-8">
+    <!-- Boutons pour ouvrir les modals -->
+        <div class="flex flex-col items-center mb-4">
+          <!-- Bouton pour ouvrir la modal des quêtes -->
+          <button class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-full mb-4 transition-colors duration-300" onclick="toggleQuestModal()">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline-block mr-2" viewBox="0 0 20 20" fill="currentColor">
+      <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd" />
+    </svg>
+    Quêtes
+  </button>
+</div>
+
+<div class="flex flex-col items-center mb-4">
+  <!-- Bouton pour ouvrir la modal de l'inventaire -->
+  <button class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-4 rounded-full mb-4 transition-colors duration-300" onclick="toggleInventoryModal()">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline-block mr-2" viewBox="0 0 20 20" fill="currentColor">
+      <path fill-rule="evenodd" d="M10 2a4 4 0 00-4 4v1H5a1 1 0 00-.994.89l-1 9A1 1 0 004 18h12a1 1 0 00.994-1.11l-1-9A1 1 0 0015 7h-1V6a4 4 0 00-4-4zm2 5V6a2 2 0 10-4 0v1h4zm-6 3a1 1 0 112 0 1 1 0 01-2 0zm7-1a1 1 0 100 2 1 1 0 000-2z" clip-rule="evenodd" />
+    </svg>
+    Inventaire
+  </button>
+</div>
+        <% current_user.characters.each do |character| %>
+          <a href="<%= quests_character_path(character) %>" class="flex rounded-full px-6 py-2 items-center <%= character.id == @character&.id ? 'opacity-100' : 'opacity-70 hover:opacity-90' %> transition-opacity group <%= character.id == @character&.id ? 'bg-blue-400' : '' %>"> 
+            <div class="w-20 h-16  overflow-hidden ">
+              <% 
+                logo_path = case character.class_type
+                  when 'hunter' then '/logo/hunter-Logo.png'
+                  when 'saiyan' then '/logo/dbz-logo.png'
+                  when 'meister' then '/logo/soul-logo.png'
+                  when 'ninja' then '/logo/naruto-logo.png'
+                  when 'shinigami' then '/logo/bleach-logo.png'
+                  when 'pirate' then '/logo/one-logo.png'
+                  else '/logo/hunter-Logo.png'
+                end
+              %>
+              <img src="<%= logo_path %>" alt="<%= character.name %>" class="object-cover w-full h-full">
+            </div>
+            <!-- Nom à côté du logo - TOUJOURS VISIBLE -->
+            <div class="ml-3 transform origin-left transition-all duration-200 <%= character.id == @character&.id ? 'scale-100' : 'scale-95 group-hover:scale-100' %>">
+              <span class="text-blue-300 text-xl font-medium whitespace-nowrap group-hover:text-blue-100 <%= character.id == @character&.id ? 'text-blue-100' : '' %>"><%= character.name %></span>
+            </div>
+          </a>
+        <% end %>
+        <!-- Bouton ajouter personnage si moins de 3 -->
+        <% if current_user.characters.count < 3 %>
+          <a href="<%= new_character_path %>" class="flex items-center group">
+            <div class="w-12 h-16 rounded-full bg-blue-900/30 border-2 border-dashed border-blue-500/50 flex items-center justify-center hover:bg-blue-900/50 transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+              </svg>
+            </div>
+            <span class="ml-3 text-gray-300 text-sm font-medium ">Nouveau personnage</span>
+          </a>
+        <% end %>
+        
+        
+        
+      </div>
+  <!-- Modèle 3D - À GAUCHE -->
+  <div id="character-model-container" class="flex-grow rounded-lg overflow-hidden mr-4" style="background: transparent; height: 800px; width: 800px;">
+    <div id="character-model" class="w-full h-full"></div>
+  </div>
+  
+  <!-- Loading status sous le modèle-->
+  <div class="text-center text-xs text-blue-400 absolute bottom-72 left-1/2 transform -translate-x-1/2" id="loading-status">Chargement du modèle...</div>
+  
+  <!-- Statistiques à droite -->
+<div class="w-72 bg-blue-900/40 backdrop-blur-sm p-5 rounded-lg border-r-2 border-y-2 border-blue-500/30 self-center transform transition-all duration-500 hover:scale-105 hover:shadow-xl hover:shadow-blue-900/40">
+  <h3 class="text-2xl text-white font-medium mb-4 text-center flex items-center justify-center">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 mr-2 text-blue-400" viewBox="0 0 20 20" fill="currentColor">
+      <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd" />
+    </svg>
+    Statistiques
+  </h3>
+  
+  <div class="space-y-4">
+    <!-- HP -->
+    <div class="stat-item">
+      <div class="flex items-center mb-2">
+        <div class="flex items-center justify-center w-10 h-10 rounded-full bg-red-900/30 mr-3 stat-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-red-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </div>
+        <div class="flex-grow">
+          <div class="flex justify-between">
+            <span class="text-sm text-blue-300 font-medium">POINTS DE VIE</span>
+            <div class="text-right">
+              <span class="text-white font-bold text-lg"><%= @character_stats[:total][:health] %></span>
+              <% if @character_stats[:equipment_bonus][:health] > 0 %>
+                <span class="text-green-400 text-xs ml-1">(+<%= @character_stats[:equipment_bonus][:health] %>)</span>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="w-full bg-blue-900/60 rounded-full h-2 mt-1 overflow-hidden">
+        <div class="bg-gradient-to-r from-red-700 to-red-400 h-2 rounded-full stat-bar" style="width: 100%"></div>
+      </div>
+    </div>
+    
+    <!-- ATTAQUE -->
+    <div class="stat-item">
+      <div class="flex items-center mb-2">
+        <div class="flex items-center justify-center w-10 h-10 rounded-full bg-amber-900/30 mr-3 stat-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+            <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+            <line x1="6" y1="1" x2="6" y2="4"></line>
+            <line x1="10" y1="1" x2="10" y2="4"></line>
+            <line x1="14" y1="1" x2="14" y2="4"></line>
+          </svg>
+        </div>
+        <div class="flex-grow">
+          <div class="flex justify-between">
+            <span class="text-sm text-blue-300 font-medium">ATTAQUE</span>
+            <div class="text-right">
+              <span class="text-white font-bold text-lg"><%= @character_stats[:total][:strength] %></span>
+              <% if @character_stats[:equipment_bonus][:strength] > 0 %>
+                <span class="text-green-400 text-xs ml-1">(+<%= @character_stats[:equipment_bonus][:strength] %>)</span>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="w-full bg-blue-900/60 rounded-full h-2 mt-1 overflow-hidden">
+        <div class="bg-gradient-to-r from-amber-700 to-amber-400 h-2 rounded-full stat-bar" style="width: <%= [@character_stats[:total][:strength] * 5, 100].min %>%"></div>
+      </div>
+    </div>
+    
+    <!-- DÉFENSE -->
+    <div class="stat-item">
+      <div class="flex items-center mb-2">
+        <div class="flex items-center justify-center w-10 h-10 rounded-full bg-blue-900/30 mr-3 stat-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+        </div>
+        <div class="flex-grow">
+          <div class="flex justify-between">
+            <span class="text-sm text-blue-300 font-medium">DÉFENSE</span>
+            <div class="text-right">
+              <span class="text-white font-bold text-lg"><%= @character_stats[:total][:defense] %></span>
+              <% if @character_stats[:equipment_bonus][:defense] > 0 %>
+                <span class="text-green-400 text-xs ml-1">(+<%= @character_stats[:equipment_bonus][:defense] %>)</span>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="w-full bg-blue-900/60 rounded-full h-2 mt-1 overflow-hidden">
+        <div class="bg-gradient-to-r from-blue-700 to-blue-400 h-2 rounded-full stat-bar" style="width: <%= [@character_stats[:total][:defense] * 10, 100].min %>%"></div>
+      </div>
+    </div>
+    
+    <!-- VITESSE -->
+    <div class="stat-item">
+      <div class="flex items-center mb-2">
+        <div class="flex items-center justify-center w-10 h-10 rounded-full bg-purple-900/30 mr-3 stat-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <div class="flex-grow">
+          <div class="flex justify-between">
+            <span class="text-sm text-blue-300 font-medium">VITESSE</span>
+            <div class="text-right">
+              <span class="text-white font-bold text-lg"><%= @character_stats[:total][:speed] %></span>
+              <% if @character_stats[:equipment_bonus][:speed] > 0 %>
+                <span class="text-green-400 text-xs ml-1">(+<%= @character_stats[:equipment_bonus][:speed] %>)</span>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="w-full bg-blue-900/60 rounded-full h-2 mt-1 overflow-hidden">
+        <div class="bg-gradient-to-r from-purple-700 to-purple-400 h-2 rounded-full stat-bar" style="width: <%= [@character_stats[:total][:speed] * 5, 100].min %>%"></div>
+      </div>
+    </div>
+    
+    <!-- SUPER ATTAQUE -->
+    <div class="stat-item">
+      <div class="flex items-center mb-2">
+        <div class="flex items-center justify-center w-10 h-10 rounded-full bg-orange-900/30 mr-3 stat-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-orange-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M8 12l2 2 4-4"></path>
+            <path d="M3 12a9 9 0 0 1 9-9"></path>
+          </svg>
+        </div>
+        <div class="flex-grow">
+          <div class="flex justify-between">
+            <span class="text-sm text-blue-300 font-medium">SUPER ATK</span>
+            <div class="text-right">
+              <span class="text-white font-bold text-lg"><%= @character_stats[:total][:super_attack_power] %></span>
+              <% if @character_stats[:equipment_bonus][:super_attack_power] > 0 %>
+                <span class="text-green-400 text-xs ml-1">(+<%= @character_stats[:equipment_bonus][:super_attack_power] %>)</span>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="w-full bg-blue-900/60 rounded-full h-2 mt-1 overflow-hidden">
+        <div class="bg-gradient-to-r from-orange-700 to-orange-400 h-2 rounded-full stat-bar" style="width: <%= [@character_stats[:total][:super_attack_power] * 4, 100].min %>%"></div>
+      </div>
+    </div>
+    
+    <!-- EXPÉRIENCE -->
+    <div class="stat-item">
+      <div class="flex items-center mb-2">
+        <div class="flex items-center justify-center w-10 h-10 rounded-full bg-green-900/30 mr-3 stat-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+        </div>
+        <div class="flex-grow">
+          <div class="flex justify-between">
+            <span class="text-sm text-blue-300 font-medium">EXPÉRIENCE</span>
+            <span class="text-white font-bold text-lg"><%= @experience_info[:progress_percentage] %>%</span>
+          </div>
+          <div class="text-xs text-gray-400 mt-1">
+            <%= @experience_info[:current] %>/<%= @experience_info[:needed_for_next] %> XP
+          </div>
+        </div>
+      </div>
+      <div class="w-full bg-blue-900/60 rounded-full h-2 mt-1 overflow-hidden">
+        <div class="bg-gradient-to-r from-green-700 to-green-400 h-2 rounded-full stat-bar" style="width: <%= @experience_info[:progress_percentage] %>%"></div>
+      </div>
+    </div>
+    
+<!-- OR -->
+<div class="stat-item">
+  <div class="flex items-center ">
+    <div class="flex items-center justify-center w-10 h-10 rounded-full bg-yellow-900/30 mr-3 stat-icon">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-yellow-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"></path>
+        <path d="M12 18V6"></path>
+      </svg>
+    </div>
+    <div class="flex-grow">
+      <div class="flex justify-between">
+        <span class="text-sm text-blue-300 font-medium">OR</span>
+        <div class="text-right">
+          <span class="text-yellow-400 font-bold text-lg"><%= (@character.money || 0).to_s.reverse.gsub(/(\d{3})(?=\d)/, '\\1,').reverse %></span>
+          <span class="text-yellow-600 text-xs ml-1">pièces</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <%# <div class="w-full bg-blue-900/60 rounded-full h-2 mt-1 overflow-hidden">
+    <div class="bg-gradient-to-r from-yellow-700 to-yellow-400 h-2 rounded-full stat-bar shimmer-gold" style="width: 100%"></div>
+  </div> %>
+  </div>
+</div>
+</div>
+</div>
+          
+       
+        </div>
+   
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<!-- Inclusion des modals depuis les fichiers séparés -->
+<%= render 'inventory_modal' %>
+<%= render 'quest_modal' %>
+
+
+<style>
+  /* ============= STYLES EXISTANTS ============= */
+
+/* Cacher le header et le footer sur cette page */
+header, footer {
+  display: none !important;
+}
+
+body, html {
+  overflow: hidden !important;
+  height: 100vh;
+}
+
+.min-h-screen {
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Animation en background */
+.particles-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.particles-container::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: 
+    radial-gradient(white, rgba(255, 255, 255, 0.2) 2px, transparent 4px),
+    radial-gradient(white, rgba(255, 255, 255, 0.15) 1px, transparent 3px),
+    radial-gradient(white, rgba(255, 255, 255, 0.1) 2px, transparent 4px);
+  background-size: 550px 550px, 350px 350px, 250px 250px;
+  background-position: 0 0, 40px 60px, 130px 270px;
+  animation: particles 15s linear infinite;
+}
+
+@keyframes particles {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-550px);
+  }
+}
+
+/* Animations des statistiques */
+.stat-icon {
+  transition: transform 0.3s ease;
+  box-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+}
+
+.stat-item:hover .stat-icon {
+  transform: scale(1.1);
+}
+
+.stat-bar {
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-bar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  transform: translateX(-100%);
+  animation: stat-shine 3s infinite;
+}
+
+@keyframes stat-shine {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* ============= STYLES MODALS ============= */
+
+/* Animations modals */
+@keyframes modal-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-modal-enter {
+  animation: modal-enter 0.3s ease-out;
+}
+
+/* ============= ONGLETS MODALS ============= */
+.quest-tab-wrapper {
+  position: relative;
+  display: inline-flex;
+  background-color: rgba(30, 58, 138, 0.3);
+  padding: 4px;
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.quest-tab-btn {
+  position: relative;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.5rem;
+  color: rgba(147, 197, 253, 0.8);
+  font-weight: 500;
+  transition: all 0.3s ease;
+  z-index: 2;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.quest-tab-btn:hover {
+  color: white;
+}
+
+.quest-tab-btn.active {
+  color: white;
+}
+
+.quest-tab-indicator {
+  position: absolute;
+  height: calc(100% - 8px);
+  top: 4px;
+  left: 4px;
+  border-radius: 0.5rem;
+  background: linear-gradient(to right, #3b82f6, #2563eb);
+  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.5);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 1;
+}
+
+.quest-tab-pane {
+  display: none;
+}
+
+.quest-tab-pane.active {
+  display: block;
+}
+
+/* ============= STYLES INVENTAIRE ============= */
+.equipment-slot {
+  position: relative;
+}
+
+.equipment-slot:hover::after {
+  content: 'Cliquer pour gérer';
+  position: absolute;
+  bottom: -25px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.9);
+  color: white;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  white-space: nowrap;
+  z-index: 10;
+}
+
+.inventory-item {
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.inventory-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+.inventory-item.equipped {
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.1);
+  box-shadow: 0 0 15px rgba(16, 185, 129, 0.3);
+}
+
+.inventory-item .item-icon {
+  transition: transform 0.2s ease;
+}
+
+.inventory-item:hover .item-icon {
+  transform: scale(1.1);
+}
+
+.equipment-item {
+  position: relative;
+  overflow: hidden;
+}
+
+.equipment-item::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  animation: equipment-shine 3s infinite;
+}
+
+@keyframes equipment-shine {
+  0% { left: -100%; }
+  100% { left: 100%; }
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .quest-tab-wrapper {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  
+  .quest-tab-btn {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+  }
+  
+  .grid.grid-cols-4 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  
+  .equipment-slot:hover::after {
+    display: none;
+  }
+}
+
+/* Classes utilitaires pour les modals */
+.hidden {
+  display: none !important;
+}
+
+.z-50 {
+  z-index: 50;
+}
+
+.z-60 {
+  z-index: 60;
+}
+
+.z-70 {
+  z-index: 70;
+}
+
+.backdrop-blur-sm {
+  backdrop-filter: blur(4px);
+}
+
+.backdrop-blur-md {
+  backdrop-filter: blur(12px);
+}
+/* Force les modals à s'afficher correctement */
+.modal-force-show {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+#questModal:not(.hidden),
+#inventoryModal:not(.hidden) {
+  display: flex !important;
+}
+</style>
+
+<!-- Intégration de Three.js -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.135.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.135.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.135.0/examples/js/controls/OrbitControls.js"></script>
+
+<script>
+// Variables globales
+<% if @character %>
+window.characterId = <%= @character.id %>;
+<% end %>
+
+// ============= FONCTIONS DE BASE POUR MODALS =============
+function closeModal(modalId) {
+  const modal = document.getElementById(modalId);
+  if (modal) {
+    modal.classList.add('hidden');
+    modal.style.display = 'none';
+    document.body.style.overflow = '';
+    console.log(`Modal ${modalId} fermée`);
+  }
+}
+
+function closeAllModals() {
+  ['questModal', 'inventoryModal', 'itemDetailModal'].forEach(modalId => {
+    closeModal(modalId);
+  });
+}
+
+function openModal(modalId) {
+  // Fermer toutes les autres modals d'abord
+  closeAllModals();
+  
+  const modal = document.getElementById(modalId);
+  if (modal) {
+    modal.classList.remove('hidden');
+    modal.style.display = 'flex';
+    modal.style.visibility = 'visible';
+    modal.style.opacity = '1';
+    document.body.style.overflow = 'hidden';
+    console.log(`Modal ${modalId} ouverte avec style forcé`);
+    
+    // Initialiser les onglets si c'est la modal des quêtes
+    if (modalId === 'questModal') {
+      setTimeout(() => initQuestTabs(), 100);
+    }
+  }
+}
+
+// ============= FONCTIONS DEBUG =============
+function debugModalCSS(modalId) {
+  const modal = document.getElementById(modalId);
+  if (modal) {
+    console.log(`=== DEBUG ${modalId} ===`);
+    console.log('Classes:', modal.className);
+    console.log('Style display:', modal.style.display);
+    console.log('Computed display:', window.getComputedStyle(modal).display);
+    console.log('Hidden class:', modal.classList.contains('hidden'));
+    console.log('Visible:', modal.offsetHeight > 0);
+  }
+}
+
+function forceShowModal(modalId) {
+  const modal = document.getElementById(modalId);
+  if (modal) {
+    modal.classList.remove('hidden');
+    modal.style.display = 'flex';
+    modal.style.visibility = 'visible';
+    modal.style.opacity = '1';
+    modal.style.zIndex = '9999';
+    document.body.style.overflow = 'hidden';
+    console.log(`Modal ${modalId} forcée à s'afficher`);
+  }
+}
+
+// ============= MODAL QUÊTES =============
+function toggleQuestModal() {
+  console.log('Toggle modal quêtes');
+  const modal = document.getElementById('questModal');
+  if (modal && modal.classList.contains('hidden')) {
+    openModal('questModal');
+  } else {
+    closeModal('questModal');
+  }
+}
+
+function initQuestTabs() {
+  const questTabButtons = document.querySelectorAll('.quest-tab-btn');
+  const questTabContents = document.querySelectorAll('.quest-tab-pane');
+  const questTabIndicator = document.querySelector('.quest-tab-indicator');
+  
+  if (!questTabIndicator) return;
+  
+  function updateQuestTabIndicator(activeTab) {
+    const tabWidth = activeTab.offsetWidth;
+    const tabLeft = activeTab.offsetLeft;
+    questTabIndicator.style.width = `${tabWidth}px`;
+    questTabIndicator.style.transform = `translateX(${tabLeft}px)`;
+  }
+  
+  const initialActiveTab = document.querySelector('.quest-tab-btn.active');
+  if (initialActiveTab) {
+    updateQuestTabIndicator(initialActiveTab);
+  }
+  
+  questTabButtons.forEach(tab => {
+    tab.addEventListener('click', function() {
+      questTabButtons.forEach(t => t.classList.remove('active'));
+      this.classList.add('active');
+      updateQuestTabIndicator(this);
+      
+      const target = this.getAttribute('data-target');
+      questTabContents.forEach(content => {
+        content.classList.remove('active');
+        content.classList.add('hidden');
+      });
+      
+      const targetContent = document.getElementById(target);
+      if (targetContent) {
+        targetContent.classList.remove('hidden');
+        targetContent.classList.add('active');
+      }
+    });
+  });
+}
+
+// ============= MODAL INVENTAIRE =============
+function toggleInventoryModal() {
+  console.log('Toggle modal inventaire');
+  const modal = document.getElementById('inventoryModal');
+  if (modal && modal.classList.contains('hidden')) {
+    openModal('inventoryModal');
+  } else {
+    closeModal('inventoryModal');
+  }
+}
+
+// ============= FONCTIONS INVENTAIRE =============
+function openItemModal(itemId) {
+  const itemElement = document.querySelector(`[data-item-id="${itemId}"]`);
+  if (!itemElement) return;
+  
+  const itemName = itemElement.dataset.itemName;
+  const itemType = itemElement.dataset.itemType;
+  const healthBonus = itemElement.dataset.healthBonus || 0;
+  const strengthBonus = itemElement.dataset.strengthBonus || 0;
+  const defenseBonus = itemElement.dataset.defenseBonus || 0;
+  const speedBonus = itemElement.dataset.speedBonus || 0;
+  const superAttackBonus = itemElement.dataset.superAttackBonus || 0;
+  
+  const modalTitle = document.getElementById('itemModalTitle');
+  if (modalTitle) {
+    modalTitle.textContent = itemName;
+  }
+  
+  const isEquipped = itemElement.classList.contains('equipped');
+  
+  let content = `
+    <div class="text-center mb-4">
+      <div class="w-20 h-20 bg-gray-700 rounded-lg flex items-center justify-center mx-auto mb-3">
+        <span class="text-4xl">
+          ${itemType === 'head' ? '👑' : itemType === 'weapon' ? '⚔️' : '🛡️'}
+        </span>
+      </div>
+      <div class="text-sm text-gray-400 capitalize">
+        ${itemType === 'head' ? 'Casque' : itemType === 'weapon' ? 'Arme' : 'Bouclier'}
+      </div>
+    </div>
+    
+    <div class="bg-gray-800/50 rounded-lg p-4 mb-4">
+      <h4 class="text-white font-medium mb-3">Bonus de l'équipement :</h4>
+      <div class="space-y-2 text-sm">
+  `;
+  
+  if (parseInt(healthBonus) > 0) {
+    content += `<div class="flex justify-between"><span class="text-red-400">❤️ Points de vie</span><span class="text-white">+${healthBonus}</span></div>`;
+  }
+  if (parseInt(strengthBonus) > 0) {
+    content += `<div class="flex justify-between"><span class="text-orange-400">⚔️ Attaque</span><span class="text-white">+${strengthBonus}</span></div>`;
+  }
+  if (parseInt(defenseBonus) > 0) {
+    content += `<div class="flex justify-between"><span class="text-blue-400">🛡️ Défense</span><span class="text-white">+${defenseBonus}</span></div>`;
+  }
+  if (parseInt(speedBonus) > 0) {
+    content += `<div class="flex justify-between"><span class="text-green-400">💨 Vitesse</span><span class="text-white">+${speedBonus}</span></div>`;
+  }
+  if (parseInt(superAttackBonus) > 0) {
+    content += `<div class="flex justify-between"><span class="text-purple-400">💥 Super Attaque</span><span class="text-white">+${superAttackBonus}</span></div>`;
+  }
+  
+  content += '</div></div>';
+  
+  if (isEquipped) {
+    content += '<div class="bg-green-900/30 border border-green-600 rounded-lg p-3 text-center"><span class="text-green-400 font-medium">✓ Actuellement équipé</span></div>';
+  }
+  
+  const modalContent = document.getElementById('itemModalContent');
+  if (modalContent) {
+    modalContent.innerHTML = content;
+  }
+  
+  let actions = `
+    <button onclick="closeItemModal()" class="flex-1 px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg transition-colors">
+      Fermer
+    </button>
+  `;
+  
+  if (isEquipped) {
+    actions += `
+      <button onclick="unequipItem(${itemId}, '${itemType}')" class="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors">
+        🔓 Déséquiper
+      </button>
+    `;
+  } else {
+    actions += `
+      <button onclick="equipItem(${itemId}, '${itemType}')" class="flex-1 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors">
+        ⚡ Équiper
+      </button>
+    `;
+  }
+  
+  actions += `
+    <button onclick="sellItem(${itemId})" class="flex-1 px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg transition-colors">
+      💰 Vendre
+    </button>
+  `;
+  
+  const modalActions = document.getElementById('itemModalActions');
+  if (modalActions) {
+    modalActions.innerHTML = actions;
+  }
+  
+  openModal('itemDetailModal');
+}
+
+function closeItemModal() {
+  closeModal('itemDetailModal');
+}
+
+function equipItem(itemId, itemType) {
+  if (!window.characterId) return;
+  
+  fetch(`/characters/${window.characterId}/equip_item`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content
+    },
+    body: JSON.stringify({
+      item_id: itemId,
+      slot: itemType
+    })
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      showNotification('Objet équipé avec succès!', 'success');
+      setTimeout(() => location.reload(), 1000);
+    } else {
+      showNotification('Erreur: ' + data.error, 'error');
+    }
+  })
+  .catch(error => {
+    console.error('Erreur:', error);
+    showNotification('Erreur de connexion', 'error');
+  });
+}
+
+function unequipItem(itemId, itemType) {
+  if (!window.characterId) return;
+  
+  fetch(`/characters/${window.characterId}/unequip_item`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content
+    },
+    body: JSON.stringify({
+      slot: itemType
+    })
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      showNotification('Objet déséquipé avec succès!', 'success');
+      setTimeout(() => location.reload(), 1000);
+    } else {
+      showNotification('Erreur: ' + data.error, 'error');
+    }
+  })
+  .catch(error => {
+    console.error('Erreur:', error);
+    showNotification('Erreur de connexion', 'error');
+  });
+}
+
+function unequipAll() {
+  if (!window.characterId) return;
+  
+  if (confirm('Voulez-vous vraiment déséquiper tous vos objets ?')) {
+    fetch(`/characters/${window.characterId}/unequip_all`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-Token': document.querySelector('[name="csrf-token"]').content
+      }
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        showNotification('Tous les objets ont été déséquipés!', 'success');
+        setTimeout(() => location.reload(), 1000);
+      } else {
+        showNotification('Erreur: ' + data.error, 'error');
+      }
+    })
+    .catch(error => {
+      console.error('Erreur:', error);
+      showNotification('Erreur de connexion', 'error');
+    });
+  }
+}
+
+function sellItem(itemId) {
+  closeModal('itemDetailModal');
+  closeModal('inventoryModal');
+  setTimeout(() => {
+    window.open(`/marketplace/sell?item_id=${itemId}&character_id=${window.characterId}`, '_blank');
+  }, 300);
+}
+
+function openSellModal() {
+  closeModal('inventoryModal');
+  setTimeout(() => {
+    window.open(`/marketplace/my_sales?character_id=${window.characterId}`, '_blank');
+  }, 300);
+}
+
+function openEquipmentModal(slot) {
+  console.log('Ouverture modal équipement pour:', slot);
+}
+
+// ============= NOTIFICATIONS =============
+function showNotification(message, type = 'info') {
+  const notification = document.createElement('div');
+  notification.className = `fixed top-4 right-4 z-70 p-4 rounded-lg shadow-lg max-w-sm transform transition-all duration-300 translate-x-full`;
+  
+  if (type === 'success') {
+    notification.classList.add('bg-green-600', 'text-white');
+    notification.innerHTML = `
+      <div class="flex items-center">
+        <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+        </svg>
+        <span>${message}</span>
+      </div>
+    `;
+  } else if (type === 'error') {
+    notification.classList.add('bg-red-600', 'text-white');
+    notification.innerHTML = `
+      <div class="flex items-center">
+        <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+        </svg>
+        <span>${message}</span>
+      </div>
+    `;
+  }
+  
+  document.body.appendChild(notification);
+  
+  setTimeout(() => notification.classList.remove('translate-x-full'), 100);
+  setTimeout(() => {
+    notification.classList.add('translate-x-full');
+    setTimeout(() => notification.remove(), 300);
+  }, 3000);
+}
+
+// ============= INITIALISATION =============
+document.addEventListener('DOMContentLoaded', function() {
+  console.log('=== INITIALISATION DES MODALS CORRIGÉES ===');
+  
+  // Attacher les événements de fermeture
+  ['questModal', 'inventoryModal', 'itemDetailModal'].forEach(modalId => {
+    const modal = document.getElementById(modalId);
+    if (modal) {
+      modal.addEventListener('click', function(e) {
+        if (e.target === this) {
+          closeModal(modalId);
+        }
+      });
+      console.log(`Event listener ajouté pour ${modalId}`);
+    }
+  });
+  
+  // Fermer avec Escape
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      closeAllModals();
+    }
+  });
+
+  // Initialisation de Three.js si un personnage est sélectionné
+  <% if @character %>
+    initThreeJS();
+    
+    function initThreeJS() {
+      try {
+        const statusElement = document.getElementById('loading-status');
+        statusElement.textContent = 'Initialisation de Three.js...';
+        
+        // Configuration Three.js
+        const container = document.getElementById('character-model');
+        
+        // Vérifier que le conteneur existe et a des dimensions
+        if (!container) {
+          console.error('Conteneur introuvable');
+          return;
+        }
+        
+        // S'assurer que le conteneur a une hauteur
+        if (container.clientHeight === 0) {
+          container.style.height = '800px';
+        }
+        
+        // Créer une scène avec fond transparent
+        const scene = new THREE.Scene();
+        scene.background = null; // Transparent pour correspondre au fond du conteneur
+        
+        // Caméra
+        const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+        camera.position.set(0, 1, 3);
+        
+        // Rendu
+        const renderer = new THREE.WebGLRenderer({ 
+          antialias: true,
+          alpha: true // Fond transparent
+        });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        container.appendChild(renderer.domElement);
+        
+        // Contrôles - DÉSACTIVATION DE L'INTERACTION UTILISATEUR
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.25;
+        controls.enableZoom = false; // Désactiver le zoom
+        controls.enablePan = false; // Désactiver le déplacement
+        controls.enableRotate = false; // Désactiver la rotation manuelle
+        controls.autoRotate = true; // Activer la rotation automatique
+        controls.autoRotateSpeed = 1.5; // Vitesse de rotation plus rapide
+        
+        // Lumières
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.3);
+        scene.add(ambientLight);
+        
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 1.2);
+        directionalLight.position.set(5, 5, 5);
+        scene.add(directionalLight);
+        
+        const pointLight = new THREE.PointLight(0xffffff, 1.0);
+        pointLight.position.set(-5, 5, 1);
+        scene.add(pointLight);
+        
+        // Ajout d'une lumière frontale pour mieux voir les modèles
+        const frontLight = new THREE.PointLight(0xffffff, 0.8);
+        frontLight.position.set(0, 1, 5);
+        scene.add(frontLight);
+        
+        statusElement.textContent = 'Chargement du modèle...';
+        
+        // Variables pour le personnage
+        let character;
+        let characterClass = '<%= @character.class_type %>';
+        let modelPath = '';
+        
+        // Utiliser le chemin du modèle stocké dans avatar s'il existe
+        <% if @character.avatar.present? && @character.avatar.start_with?('/models/') %>
+          modelPath = '<%= @character.avatar %>';
+        <% else %>
+          // Utiliser un modèle par défaut en fonction de la classe
+          switch (characterClass) {
+            case 'hunter':
+              modelPath = '/models/hunterxhunter/killua.glb';
+              break;
+            case 'ninja':
+              modelPath = '/models/naruto/naruto_sage.glb';
+              break;
+            case 'shinigami':
+              modelPath = '/models/bleach/bleach_ros_ichigo_substitute_shinigami.glb';
+              break;
+            case 'saiyan':
+              modelPath = '/models/dbz/goku.glb';
+              break;
+            case 'pirate':
+              modelPath = '/models/one_piece/monkey_d_luffy.glb';
+              break;
+            case 'meister':
+              modelPath = '/models/souleater/lord_death.glb';
+              break;
+            default:
+              modelPath = '/models/dbz/goku.glb';
+          }
+        <% end %>
+        
+        statusElement.textContent = 'Chargement de: ' + modelPath;
+        
+        // Loader GLTF
+        const loader = new THREE.GLTFLoader();
+        
+        // Fonction pour charger le modèle
+        function loadModel() {
+          loader.load(
+            modelPath,
+            function(gltf) {
+              statusElement.textContent = '';
+              character = gltf.scene;
+              setupCharacter();
+            },
+            function(xhr) {
+              const percent = Math.floor((xhr.loaded / xhr.total) * 100);
+              statusElement.textContent = 'Chargement: ' + percent + '%';
+            },
+            function(error) {
+              console.error('Erreur de chargement:', error);
+              statusElement.textContent = 'Erreur. Chargement du modèle par défaut...';
+              
+              // Fallback vers un modèle par défaut
+              modelPath = '/models/dbz/goku.glb';
+              loadModel();
+            }
+          );
+        }
+        
+        // Configurer le personnage
+        function setupCharacter() {
+          // Ajouter le personnage à la scène
+          scene.add(character);
+          
+          // Créer une boîte englobante pour déterminer les dimensions du modèle
+          const box = new THREE.Box3().setFromObject(character);
+          const size = box.getSize(new THREE.Vector3());
+          const center = box.getCenter(new THREE.Vector3());
+          
+          // Ajuster l'échelle selon le personnage
+          const characterScales = {
+            '/models/hunterxhunter/killua.glb': 0.7,
+            '/models/naruto/naruto_sage.glb': 0.5,
+            '/models/bleach/bleach_ros_ichigo_substitute_shinigami.glb': 0.5,
+            '/models/dbz/goku.glb': 0.7,
+            '/models/one_piece/monkey_d_luffy.glb': 0.5,
+            '/models/souleater/lord_death.glb': 0.5
+          };
+          
+          const scale = characterScales[modelPath] || 0.5;
+          character.scale.set(scale, scale, scale);
+          
+          // Reset position à zéro d'abord
+          character.position.set(0, 0, 0);
+          
+          // Recalculer la boîte englobante après mise à l'échelle
+          box.setFromObject(character);
+          const newCenter = box.getCenter(new THREE.Vector3());
+          const newSize = box.getSize(new THREE.Vector3());
+          
+          // Positionner le modèle au centre de la scène
+          character.position.x = -newCenter.x;
+          
+          // Ajuster la hauteur pour que le personnage soit visible en entier
+          // Décaler vers le bas pour voir la tête
+          character.position.y = -newCenter.y;
+          character.position.z = -newCenter.z;
+          
+          // Ajouter une rotation initiale
+          character.rotation.y = Math.PI / 4; // Orientation initiale de 45 degrés
+          
+          // Repositionner la caméra en fonction de la taille du modèle
+          const fov = camera.fov * (Math.PI / 180);
+          const cameraDistance = Math.abs(newSize.y / Math.tan(fov / 2)) * 0.7; // Zoom ajusté
+          
+          // Placer la caméra en vue frontale légèrement en hauteur
+          camera.position.set(
+            cameraDistance * 0.7,                 // Position X
+            newCenter.y + (newSize.y * 0.1),      // Position Y légèrement au-dessus du centre
+            cameraDistance * 0.7                  // Position Z
+          );
+          
+          // Faire pointer les contrôles vers le centre du modèle
+          controls.target.set(0, newCenter.y * 0.1, 0); // Ajusté pour voir tout le personnage
+          controls.update();
+        }
+        
+        // Charger le modèle
+        loadModel();
+        
+        // Animation
+        function animate() {
+          requestAnimationFrame(animate);
+          
+          // Mettre à jour les contrôles (auto-rotation)
+          controls.update();
+          
+          renderer.render(scene, camera);
+        }
+        animate();
+        
+        // Redimensionnement de la fenêtre
+        window.addEventListener('resize', function() {
+          if (container.clientWidth > 0 && container.clientHeight > 0) {
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+          }
+        });
+      } catch (error) {
+        console.error('Erreur d\'initialisation Three.js:', error);
+        document.getElementById('loading-status').textContent = 'Erreur d\'initialisation';
+      }
+    }
+  <% end %>
+  
+  console.log('Modals corrigées initialisées avec succès');
+  
+  // Exposer les fonctions de debug globalement
+  window.debugModalCSS = debugModalCSS;
+  window.forceShowModal = forceShowModal;
+  window.debugModals = function() {
+    debugModalCSS('questModal');
+    debugModalCSS('inventoryModal');
+  };
+});
+</script>

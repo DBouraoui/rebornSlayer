@@ -1,0 +1,438 @@
+<%= form_with(model: quest, local: true, class: "bg-gray-800 p-6 rounded-lg border border-purple-500") do |form| %>
+  <% if quest.errors.any? %>
+    <div class="bg-red-900/50 p-4 rounded-lg mb-6">
+      <h2 class="text-white"><%= pluralize(quest.errors.count, "erreur") %> :</h2>
+      <ul class="list-disc pl-5 text-red-300">
+        <% quest.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <!-- Informations de base de la quête -->
+  <div class="mb-8">
+    <h2 class="text-xl text-purple-400 mb-4">Informations générales</h2>
+    
+    <div class="grid grid-cols-1 gap-6">
+      <div>
+        <%= form.label :title, "Titre", class: "block text-gray-300 mb-2" %>
+        <%= form.text_field :title, class: "w-full bg-gray-700 border border-gray-600 rounded py-2 px-3 text-white" %>
+      </div>
+      
+      <div>
+        <%= form.label :description, "Description", class: "block text-gray-300 mb-2" %>
+        <%= form.text_area :description, rows: 4, class: "w-full bg-gray-700 border border-gray-600 rounded py-2 px-3 text-white" %>
+      </div>
+      
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <%= form.label :level_requirement, "Niveau requis", class: "block text-gray-300 mb-2" %>
+          <%= form.number_field :level_requirement, min: 1, class: "w-full bg-gray-700 border border-gray-600 rounded py-2 px-3 text-white" %>
+        </div>
+        
+        <div class="flex items-center">
+          <div class="mt-5">
+            <%= form.check_box :is_repeatable, class: "h-5 w-5 text-purple-500 border-gray-600 rounded bg-gray-700" %>
+            <%= form.label :is_repeatable, "Quête répétable", class: "ml-2 text-gray-300" %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Étapes de la quête -->
+  <div class="mb-8">
+    <h2 class="text-xl text-purple-400 mb-4">Étapes de la quête</h2>
+    
+    <div id="quest-steps" class="space-y-4">
+      <%= form.fields_for :quest_steps do |step_form| %>
+        <div class="quest-step bg-gray-700 p-4 rounded-lg border border-gray-600 relative">
+          <div class="absolute top-2 right-2">
+            <%= step_form.hidden_field :_destroy %>
+            <button type="button" class="text-red-400 hover:text-red-300 remove-step">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+              </svg>
+            </button>
+          </div>
+          
+          <div class="grid grid-cols-4 gap-4 mb-4">
+            <div>
+              <%= step_form.label :step_number, "Étape n°", class: "block text-gray-300 mb-2" %>
+              <%= step_form.number_field :step_number, min: 1, class: "w-full bg-gray-800 border border-gray-600 rounded py-2 px-3 text-white" %>
+            </div>
+            
+            <div class="col-span-3">
+              <%= step_form.label :description, "Description", class: "block text-gray-300 mb-2" %>
+              <%= step_form.text_field :description, class: "w-full bg-gray-800 border border-gray-600 rounded py-2 px-3 text-white" %>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <%= step_form.label :step_type, "Type d'étape", class: "block text-gray-300 mb-2" %>
+              <%= step_form.select :step_type, 
+                options_for_select([
+                  ["Normale", "normal"],
+                  ["Combat", "battle"],
+                  ["Énigme", "riddle"]
+                ], step_form.object.step_type || "normal"),
+                {}, 
+                class: "w-full bg-gray-800 border border-gray-600 rounded py-2 px-3 text-white step-type-select" 
+              %>
+            </div>
+            
+            <div class="pnj-selector <%= step_form.object.step_type == 'battle' ? '' : 'hidden' %>">
+              <%= step_form.label :pnj_id, "PNJ pour le combat", class: "block text-gray-300 mb-2" %>
+              <%= step_form.collection_select :pnj_id, 
+                Pnj.all.order(:name), 
+                :id, 
+                :name, 
+                { include_blank: "-- Sélectionner un PNJ --" }, 
+                class: "w-full bg-gray-800 border border-gray-600 rounded py-2 px-3 text-white" 
+              %>
+            </div>
+            
+            <div class="riddle-selector <%= step_form.object.step_type == 'riddle' ? '' : 'hidden' %>">
+              <%= step_form.label :riddle_id, "Énigme", class: "block text-gray-300 mb-2" %>
+              <%= step_form.collection_select :riddle_id, 
+                defined?(Riddle) ? Riddle.all.order(:id) : [], 
+                :id, 
+                :question, 
+                { include_blank: "-- Sélectionner une énigme --" }, 
+                class: "w-full bg-gray-800 border border-gray-600 rounded py-2 px-3 text-white" 
+              %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+    
+    <div class="mt-4">
+      <button type="button" id="add-step" class="bg-purple-600 hover:bg-purple-500 text-white py-2 px-4 rounded flex items-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" />
+        </svg>
+        Ajouter une étape
+      </button>
+    </div>
+  </div>
+  
+  <!-- Récompenses de la quête -->
+  <div class="mb-8">
+    <h2 class="text-xl text-purple-400 mb-4">Récompenses</h2>
+    
+    <div id="quest-rewards" class="space-y-4">
+      <%= form.fields_for :quest_rewards do |reward_form| %>
+        <div class="quest-reward bg-gray-700 p-4 rounded-lg border border-gray-600 relative">
+          <div class="absolute top-2 right-2">
+            <%= reward_form.hidden_field :_destroy %>
+            <button type="button" class="text-red-400 hover:text-red-300 remove-reward">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+              </svg>
+            </button>
+          </div>
+          
+          <!-- GRILLE MISE À JOUR : 3 colonnes au lieu de 2 -->
+          <div class="grid grid-cols-3 gap-4">
+            <div>
+              <%= reward_form.label :item_id, "Objet", class: "block text-gray-300 mb-2" %>
+              <%= reward_form.collection_select :item_id, Item.all, :id, :name, { include_blank: "Aucun" }, { class: "w-full bg-gray-800 border border-gray-600 rounded py-2 px-3 text-white" } %>
+            </div>
+            
+            <div>
+              <%= reward_form.label :experience_points, "Points d'expérience", class: "block text-gray-300 mb-2" %>
+              <%= reward_form.number_field :experience_points, min: 0, class: "w-full bg-gray-800 border border-gray-600 rounded py-2 px-3 text-white" %>
+            </div>
+            
+            <!-- NOUVEAU CHAMP POUR L'OR -->
+            <div>
+              <%= reward_form.label :money_reward, "💰 Pièces d'or", class: "block text-gray-300 mb-2" %>
+              <%= reward_form.number_field :money_reward, min: 0, class: "w-full bg-gray-800 border border-gray-600 rounded py-2 px-3 text-white" %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+    
+    <div class="mt-4">
+      <button type="button" id="add-reward" class="bg-purple-600 hover:bg-purple-500 text-white py-2 px-4 rounded flex items-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" />
+        </svg>
+        Ajouter une récompense
+      </button>
+    </div>
+  </div>
+  
+  <div class="flex justify-end">
+    <%= form.submit quest.new_record? ? "Créer la quête" : "Mettre à jour la quête", class: "bg-gradient-to-r from-purple-600 to-blue-500 text-white font-bold py-2 px-4 rounded hover:from-purple-700 hover:to-blue-600 transform transition hover:-translate-y-1" %>
+  </div>
+<% end %>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Fonction pour mettre à jour l'affichage des sélecteurs en fonction du type d'étape
+    function updateStepTypeSelectors(stepDiv, stepType) {
+      const pnjSelector = stepDiv.querySelector('.pnj-selector');
+      const riddleSelector = stepDiv.querySelector('.riddle-selector');
+      
+      if (stepType === 'battle') {
+        pnjSelector.classList.remove('hidden');
+        if (riddleSelector) riddleSelector.classList.add('hidden');
+      } else if (stepType === 'riddle') {
+        if (riddleSelector) riddleSelector.classList.remove('hidden');
+        pnjSelector.classList.add('hidden');
+      } else {
+        pnjSelector.classList.add('hidden');
+        if (riddleSelector) riddleSelector.classList.add('hidden');
+      }
+    }
+    
+    // Ajouter des écouteurs pour les sélecteurs de type d'étape existants
+    document.querySelectorAll('.step-type-select').forEach(function(select) {
+      select.addEventListener('change', function() {
+        const stepDiv = this.closest('.quest-step');
+        updateStepTypeSelectors(stepDiv, this.value);
+      });
+    });
+
+    // Valider le formulaire avant la soumission - VALIDATION MISE À JOUR
+    const questForm = document.querySelector('form');
+    questForm.addEventListener('submit', function(e) {
+      // Vérifier chaque récompense
+      const rewardForms = document.querySelectorAll('.quest-reward');
+      let hasValidReward = false;
+      
+      rewardForms.forEach(function(form) {
+        // Ignorer les formulaires cachés (supprimés)
+        if (form.style.display === 'none') return;
+        
+        const itemId = form.querySelector('select[name*="[item_id]"]').value;
+        const expPoints = parseInt(form.querySelector('input[name*="[experience_points]"]').value, 10) || 0;
+        const moneyReward = parseInt(form.querySelector('input[name*="[money_reward]"]').value, 10) || 0; // ← NOUVEAU
+        
+        if (itemId || expPoints > 0 || moneyReward > 0) { // ← VALIDATION MISE À JOUR
+          hasValidReward = true;
+        }
+      });
+      
+      if (!hasValidReward && rewardForms.length > 0) {
+        e.preventDefault();
+        alert('Au moins une récompense doit avoir un objet sélectionné, des points d\'expérience ou de l\'or supérieurs à 0.');
+      }
+      
+      // Vérifier les étapes de bataille
+      const battleSteps = document.querySelectorAll('.quest-step:not([style*="display: none"]) select.step-type-select');
+      battleSteps.forEach(function(select) {
+        if (select.value === 'battle') {
+          const stepDiv = select.closest('.quest-step');
+          const pnjSelector = stepDiv.querySelector('select[name*="[pnj_id]"]');
+          
+          if (!pnjSelector.value) {
+            e.preventDefault();
+            alert('Pour les étapes de combat, vous devez sélectionner un PNJ.');
+            pnjSelector.focus();
+          }
+        }
+      });
+    });
+    
+    // Gestion des étapes
+    const questStepsContainer = document.getElementById('quest-steps');
+    const addStepButton = document.getElementById('add-step');
+    let stepIndex = <%= quest.quest_steps.size %>;
+    
+    // Ajouter une nouvelle étape
+    addStepButton.addEventListener('click', function() {
+      const stepNumber = stepIndex + 1;
+      const newStepHtml = `
+        <div class="quest-step bg-gray-700 p-4 rounded-lg border border-gray-600 relative">
+          <div class="absolute top-2 right-2">
+            <input type="hidden" name="quest[quest_steps_attributes][${stepIndex}][_destroy]" id="quest_quest_steps_attributes_${stepIndex}__destroy" value="false" class="destroy-flag">
+            <button type="button" class="text-red-400 hover:text-red-300 remove-step">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+              </svg>
+            </button>
+          </div>
+          
+          <div class="grid grid-cols-4 gap-4 mb-4">
+            <div>
+              <label for="quest_quest_steps_attributes_${stepIndex}_step_number" class="block text-gray-300 mb-2">Étape n°</label>
+              <input type="number" name="quest[quest_steps_attributes][${stepIndex}][step_number]" id="quest_quest_steps_attributes_${stepIndex}_step_number" value="${stepNumber}" min="1" class="w-full bg-gray-800 border border-gray-600 rounded py-2 px-3 text-white">
+            </div>
+            
+            <div class="col-span-3">
+              <label for="quest_quest_steps_attributes_${stepIndex}_description" class="block text-gray-300 mb-2">Description</label>
+              <input type="text" name="quest[quest_steps_attributes][${stepIndex}][description]" id="quest_quest_steps_attributes_${stepIndex}_description" class="w-full bg-gray-800 border border-gray-600 rounded py-2 px-3 text-white">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label for="quest_quest_steps_attributes_${stepIndex}_step_type" class="block text-gray-300 mb-2">Type d'étape</label>
+              <select name="quest[quest_steps_attributes][${stepIndex}][step_type]" id="quest_quest_steps_attributes_${stepIndex}_step_type" class="w-full bg-gray-800 border border-gray-600 rounded py-2 px-3 text-white step-type-select">
+                <option value="normal">Normale</option>
+                <option value="battle">Combat</option>
+                <option value="riddle">Énigme</option>
+              </select>
+            </div>
+            
+            <div class="pnj-selector hidden">
+              <label for="quest_quest_steps_attributes_${stepIndex}_pnj_id" class="block text-gray-300 mb-2">PNJ pour le combat</label>
+              <select name="quest[quest_steps_attributes][${stepIndex}][pnj_id]" id="quest_quest_steps_attributes_${stepIndex}_pnj_id" class="w-full bg-gray-800 border border-gray-600 rounded py-2 px-3 text-white">
+                <option value="">-- Sélectionner un PNJ --</option>
+                ${generatePnjOptions()}
+              </select>
+            </div>
+            
+            <div class="riddle-selector hidden">
+              <label for="quest_quest_steps_attributes_${stepIndex}_riddle_id" class="block text-gray-300 mb-2">Énigme</label>
+              <select name="quest[quest_steps_attributes][${stepIndex}][riddle_id]" id="quest_quest_steps_attributes_${stepIndex}_riddle_id" class="w-full bg-gray-800 border border-gray-600 rounded py-2 px-3 text-white">
+                <option value="">-- Sélectionner une énigme --</option>
+                ${generateRiddleOptions()}
+              </select>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      const tempDiv = document.createElement('div');
+      tempDiv.innerHTML = newStepHtml;
+      questStepsContainer.appendChild(tempDiv.firstElementChild);
+      
+      // Ajouter les écouteurs d'événements pour la nouvelle étape
+      const newStep = questStepsContainer.lastElementChild;
+      const newRemoveButton = newStep.querySelector('.remove-step');
+      const newStepTypeSelect = newStep.querySelector('.step-type-select');
+      
+      // Écouteur pour le bouton de suppression
+      addRemoveStepEvent(newRemoveButton);
+      
+      // Écouteur pour le sélecteur de type d'étape
+      newStepTypeSelect.addEventListener('change', function() {
+        updateStepTypeSelectors(newStep, this.value);
+      });
+      
+      stepIndex++;
+    });
+    
+    // Fonction pour ajouter un écouteur d'événement au bouton de suppression
+    function addRemoveStepEvent(button) {
+      button.addEventListener('click', function() {
+        const step = this.closest('.quest-step');
+        const destroyField = step.querySelector('.destroy-flag, input[name*="_destroy"]');
+        
+        if (destroyField) {
+          destroyField.value = 'true';
+          step.style.display = 'none';
+        } else {
+          step.remove();
+        }
+      });
+    }
+    
+    // Ajouter des écouteurs d'événements aux boutons de suppression existants
+    document.querySelectorAll('.quest-step .remove-step').forEach(function(button) {
+      addRemoveStepEvent(button);
+    });
+    
+    // Fonction pour générer les options de PNJ
+    function generatePnjOptions() {
+      let options = '';
+      <% Pnj.all.order(:name).each do |pnj| %>
+        options += '<option value="<%= pnj.id %>"><%= pnj.name %> (Niv. <%= pnj.level %>)</option>';
+      <% end %>
+      return options;
+    }
+    
+    // Fonction pour générer les options d'énigmes
+    function generateRiddleOptions() {
+      let options = '';
+      <% if defined?(Riddle) && Riddle.table_exists? %>
+        <% Riddle.all.each do |riddle| %>
+          options += '<option value="<%= riddle.id %>"><%= riddle.question.to_s.truncate(40) %></option>';
+        <% end %>
+      <% end %>
+      return options;
+    }
+    
+    // Gestion des récompenses
+    const questRewardsContainer = document.getElementById('quest-rewards');
+    const addRewardButton = document.getElementById('add-reward');
+    let rewardIndex = <%= quest.quest_rewards.size %>;
+    
+    // Ajouter une nouvelle récompense - FONCTION MISE À JOUR
+    addRewardButton.addEventListener('click', function() {
+      const newRewardHtml = `
+        <div class="quest-reward bg-gray-700 p-4 rounded-lg border border-gray-600 relative">
+          <div class="absolute top-2 right-2">
+            <input type="hidden" name="quest[quest_rewards_attributes][${rewardIndex}][_destroy]" id="quest_quest_rewards_attributes_${rewardIndex}__destroy" value="false">
+            <button type="button" class="text-red-400 hover:text-red-300 remove-reward">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+              </svg>
+            </button>
+          </div>
+          
+          <!-- GRILLE 3 COLONNES -->
+          <div class="grid grid-cols-3 gap-4">
+            <div>
+              <label for="quest_quest_rewards_attributes_${rewardIndex}_item_id" class="block text-gray-300 mb-2">Objet</label>
+              <select name="quest[quest_rewards_attributes][${rewardIndex}][item_id]" id="quest_quest_rewards_attributes_${rewardIndex}_item_id" class="w-full bg-gray-800 border border-gray-600 rounded py-2 px-3 text-white">
+                <option value="">Aucun</option>
+                <% Item.all.each do |item| %>
+                  <option value="<%= item.id %>"><%= item.name %></option>
+                <% end %>
+              </select>
+            </div>
+            
+            <div>
+              <label for="quest_quest_rewards_attributes_${rewardIndex}_experience_points" class="block text-gray-300 mb-2">Points d'expérience</label>
+              <input type="number" name="quest[quest_rewards_attributes][${rewardIndex}][experience_points]" id="quest_quest_rewards_attributes_${rewardIndex}_experience_points" min="0" class="w-full bg-gray-800 border border-gray-600 rounded py-2 px-3 text-white">
+            </div>
+            
+            <!-- NOUVEAU CHAMP OR -->
+            <div>
+              <label for="quest_quest_rewards_attributes_${rewardIndex}_money_reward" class="block text-gray-300 mb-2">💰 Pièces d'or</label>
+              <input type="number" name="quest[quest_rewards_attributes][${rewardIndex}][money_reward]" id="quest_quest_rewards_attributes_${rewardIndex}_money_reward" min="0" class="w-full bg-gray-800 border border-gray-600 rounded py-2 px-3 text-white">
+            </div>
+          </div>
+        </div>
+      `;
+      
+      const tempDiv = document.createElement('div');
+      tempDiv.innerHTML = newRewardHtml;
+      questRewardsContainer.appendChild(tempDiv.firstElementChild);
+      
+      // Ajouter l'écouteur d'événement au nouveau bouton de suppression
+      const newRemoveButton = questRewardsContainer.querySelector(`.quest-reward:last-child .remove-reward`);
+      addRemoveRewardEvent(newRemoveButton);
+      
+      rewardIndex++;
+    });
+    
+    // Fonction pour ajouter un écouteur d'événement au bouton de suppression
+    function addRemoveRewardEvent(button) {
+      button.addEventListener('click', function() {
+        const reward = this.closest('.quest-reward');
+        const destroyField = reward.querySelector('input[name*="_destroy"]');
+        
+        if (destroyField) {
+          destroyField.value = 'true';
+          reward.style.display = 'none';
+        } else {
+          reward.remove();
+        }
+      });
+    }
+    
+    // Ajouter des écouteurs d'événements aux boutons de suppression existants
+    document.querySelectorAll('.quest-reward .remove-reward').forEach(function(button) {
+      addRemoveRewardEvent(button);
+    });
+  });
+</script>

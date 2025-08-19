@@ -1,0 +1,510 @@
+{
+    "info": {
+      "_postman_id": "d4f3e7b1-5c1d-4e2a-8a8e-1f2a3b4c5d6e",
+      "name": "RPG Médiéval API",
+      "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+      {
+        "name": "Authentification",
+        "item": [
+          {
+            "name": "Inscription (Sign Up)",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"user\": {\n    \"username\": \"joueur1\",\n    \"email\": \"joueur1@example.com\",\n    \"password\": \"password123\",\n    \"password_confirmation\": \"password123\",\n    \"is_game_master\": false\n  }\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/users",
+                "host": ["{{baseUrl}}"],
+                "path": ["users"]
+              }
+            }
+          },
+          {
+            "name": "Connexion (Login)",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"email\": \"joueur1@example.com\",\n  \"password\": \"password123\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/login",
+                "host": ["{{baseUrl}}"],
+                "path": ["login"]
+              }
+            }
+          },
+          {
+            "name": "Déconnexion (Logout)",
+            "request": {
+              "method": "GET",
+              "header": [],
+              "url": {
+                "raw": "{{baseUrl}}/logout",
+                "host": ["{{baseUrl}}"],
+                "path": ["logout"]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "Personnages",
+        "item": [
+          {
+            "name": "Créer un personnage",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"character\": {\n    \"name\": \"Aragorn\",\n    \"avatar\": \"chevalier.jpg\"\n  }\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/characters",
+                "host": ["{{baseUrl}}"],
+                "path": ["characters"]
+              }
+            }
+          },
+          {
+            "name": "Récupérer les personnages de l'utilisateur",
+            "request": {
+              "method": "GET",
+              "header": [],
+              "url": {
+                "raw": "{{baseUrl}}/characters",
+                "host": ["{{baseUrl}}"],
+                "path": ["characters"]
+              }
+            }
+          },
+          {
+            "name": "Récupérer un personnage spécifique",
+            "request": {
+              "method": "GET",
+              "header": [],
+              "url": {
+                "raw": "{{baseUrl}}/characters/1",
+                "host": ["{{baseUrl}}"],
+                "path": ["characters", "1"]
+              }
+            }
+          },
+          {
+            "name": "Attribuer des points de caractéristiques",
+            "request": {
+              "method": "PATCH",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"health\": 3,\n  \"strength\": 2\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/characters/1/assign_points",
+                "host": ["{{baseUrl}}"],
+                "path": ["characters", "1", "assign_points"]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "Quêtes (Maître du jeu)",
+        "item": [
+          {
+            "name": "Créer une quête",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"quest\": {\n    \"title\": \"La Forêt Enchantée\",\n    \"description\": \"Une quête dangereuse dans une forêt habitée par des créatures mystérieuses\",\n    \"experience_reward\": 100\n  }\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/quests",
+                "host": ["{{baseUrl}}"],
+                "path": ["quests"]
+              }
+            }
+          },
+          {
+            "name": "Ajouter une étape à une quête",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"quest_step\": {\n    \"description\": \"Vous arrivez à l'orée de la forêt...\",\n    \"step_number\": 1,\n    \"experience_reward\": 25\n  }\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/quests/1/quest_steps",
+                "host": ["{{baseUrl}}"],
+                "path": ["quests", "1", "quest_steps"]
+              }
+            }
+          },
+          {
+            "name": "Ajouter une énigme à une étape",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"riddle\": {\n    \"question\": \"Qu'est-ce qui a des dents mais ne peut pas manger?\",\n    \"correct_answer\": \"Un peigne\",\n    \"wrong_answer_1\": \"Une chaise\",\n    \"wrong_answer_2\": \"Un arbre\",\n    \"wrong_answer_3\": \"Une épée\"\n  }\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/quest_steps/1/riddles",
+                "host": ["{{baseUrl}}"],
+                "path": ["quest_steps", "1", "riddles"]
+              }
+            }
+          },
+          {
+            "name": "Ajouter un PNJ à une étape",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"npc\": {\n    \"name\": \"Gardien de la Forêt\",\n    \"description\": \"Un ancien gardien qui protège la forêt depuis des siècles\",\n    \"avatar\": \"gardien.jpg\",\n    \"health\": 50,\n    \"strength\": 15\n  }\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/quest_steps/1/npcs",
+                "host": ["{{baseUrl}}"],
+                "path": ["quest_steps", "1", "npcs"]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "Objets",
+        "item": [
+          {
+            "name": "Créer un objet",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"item\": {\n    \"name\": \"Épée de Feu\",\n    \"description\": \"Une épée forgée dans les flammes d'un dragon\",\n    \"image\": \"epee_feu.jpg\",\n    \"health_bonus\": 0,\n    \"strength_bonus\": 15,\n    \"experience_bonus\": 0,\n    \"price\": 500,\n    \"item_type\": \"weapon\",\n    \"for_sale\": true\n  }\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/items",
+                "host": ["{{baseUrl}}"],
+                "path": ["items"]
+              }
+            }
+          },
+          {
+            "name": "Lister tous les objets",
+            "request": {
+              "method": "GET",
+              "header": [],
+              "url": {
+                "raw": "{{baseUrl}}/items",
+                "host": ["{{baseUrl}}"],
+                "path": ["items"]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "Inventaire",
+        "item": [
+          {
+            "name": "Équiper un objet",
+            "request": {
+              "method": "PATCH",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"item_id\": 1,\n  \"slot\": \"weapon\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/inventories/1/equip",
+                "host": ["{{baseUrl}}"],
+                "path": ["inventories", "1", "equip"]
+              }
+            }
+          },
+          {
+            "name": "Voir l'inventaire d'un personnage",
+            "request": {
+              "method": "GET",
+              "header": [],
+              "url": {
+                "raw": "{{baseUrl}}/characters/1/inventory",
+                "host": ["{{baseUrl}}"],
+                "path": ["characters", "1", "inventory"]
+              }
+            }
+          },
+          {
+            "name": "Ajouter un objet à l'inventaire",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"item_id\": 2\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/inventories/1/add_item",
+                "host": ["{{baseUrl}}"],
+                "path": ["inventories", "1", "add_item"]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "Participation aux quêtes",
+        "item": [
+          {
+            "name": "Rejoindre une quête",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"character_quest\": {\n    \"character_id\": 1,\n    \"quest_id\": 1\n  }\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/character_quests",
+                "host": ["{{baseUrl}}"],
+                "path": ["character_quests"]
+              }
+            }
+          },
+          {
+            "name": "Répondre à une énigme",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"character_id\": 1,\n  \"answer\": \"Un peigne\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/riddles/1/answer",
+                "host": ["{{baseUrl}}"],
+                "path": ["riddles", "1", "answer"]
+              }
+            }
+          },
+          {
+            "name": "Initier un combat",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"battle\": {\n    \"character_id\": 1,\n    \"npc_id\": 1\n  }\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/battles",
+                "host": ["{{baseUrl}}"],
+                "path": ["battles"]
+              }
+            }
+          },
+          {
+            "name": "Action de combat (Attaque)",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"character_id\": 1\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/battles/1/attack",
+                "host": ["{{baseUrl}}"],
+                "path": ["battles", "1", "attack"]
+              }
+            }
+          },
+          {
+            "name": "Avancer à l'étape suivante de la quête",
+            "request": {
+              "method": "PATCH",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"character_id\": 1\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/character_quests/1/advance",
+                "host": ["{{baseUrl}}"],
+                "path": ["character_quests", "1", "advance"]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "Fonctionnalités sociales",
+        "item": [
+          {
+            "name": "Créer un groupe",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"group\": {\n    \"name\": \"Les Aventuriers\",\n    \"leader_id\": 1\n  }\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/groups",
+                "host": ["{{baseUrl}}"],
+                "path": ["groups"]
+              }
+            }
+          },
+          {
+            "name": "Rejoindre un groupe",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"character_id\": 2\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/groups/1/join",
+                "host": ["{{baseUrl}}"],
+                "path": ["groups", "1", "join"]
+              }
+            }
+          },
+          {
+            "name": "Envoyer un message (chat)",
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"message\": {\n    \"content\": \"Bonjour à tous les aventuriers!\",\n    \"sender_id\": 1,\n    \"is_from_npc\": false\n  }\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/messages",
+                "host": ["{{baseUrl}}"],
+                "path": ["messages"]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "variable": [
+      {
+        "key": "baseUrl",
+        "value": "http://localhost:3000",
+        "type": "string"
+      }
+    ]
+  }

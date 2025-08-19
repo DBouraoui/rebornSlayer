@@ -1,0 +1,158 @@
+<div class="container mx-auto px-4 py-8">
+  <div class="flex justify-between items-center mb-8">
+    <h1 class="text-2xl cyber-font text-cyan-400">Personnages Non-Joueurs</h1>
+    <%= link_to "Nouveau PNJ", new_pnj_path, class: "bg-gradient-to-r from-purple-600 to-blue-500 text-white font-bold py-2 px-4 rounded hover:from-purple-700 hover:to-blue-600 transform transition hover:-translate-y-1" %>
+  </div>
+
+  <% if @pnjs.empty? %>
+    <div class="bg-gray-800 p-8 rounded-lg border border-purple-500 text-center">
+      <p class="text-gray-300 mb-4">Aucun PNJ n'a encore été créé.</p>
+      <%= link_to "Créer votre premier PNJ", new_pnj_path, class: "bg-gradient-to-r from-purple-600 to-blue-500 text-white font-bold py-2 px-4 rounded hover:from-purple-700 hover:to-blue-600" %>
+    </div>
+  <% else %>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <% @pnjs.each do |pnj| %>
+        <div class="bg-gray-800 rounded-lg overflow-hidden border border-purple-500 hover:border-cyan-400 transition transform hover:-translate-y-1">
+          <div class="h-2 bg-gradient-to-r from-purple-600 to-blue-500"></div>
+          <div class="h-48 bg-gray-700 relative overflow-hidden">
+            <% if pnj.model_path.present? %>
+              <div class="absolute inset-0 flex items-center justify-center">
+                <div class="text-center text-red-400">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5" />
+                  </svg>
+                  <p class="mt-2">Modèle 3D</p>
+                </div>
+              </div>
+            <% elsif pnj.avatar.present? %>
+              <div class="absolute inset-0 flex items-center justify-center">
+                <img src="<%= pnj.avatar %>" alt="<%= pnj.name %>" class="object-cover h-full w-full">
+              </div>
+            <% else %>
+              <div class="absolute inset-0 flex items-center justify-center">
+                <div class="text-center text-gray-400">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                  </svg>
+                  <p class="mt-2">Pas d'avatar</p>
+                </div>
+              </div>
+            <% end %>
+          </div>
+          
+          <div class="p-6">
+            <div class="flex justify-between items-start mb-4">
+              <h2 class="text-xl font-bold text-white"><%= pnj.name %></h2>
+              <span class="bg-red-900 text-red-300 text-xs px-2 py-1 rounded-full">
+                Niveau <%= pnj.level %>
+              </span>
+            </div>
+            
+            <p class="text-gray-400 text-sm mb-4 line-clamp-2"><%= pnj.description %></p>
+            
+            <div class="grid grid-cols-2 gap-2 mb-4">
+              <div class="bg-gray-700 p-2 rounded text-center">
+                <p class="text-xs text-gray-400">FORCE</p>
+                <p class="text-cyan-400 font-bold"><%= pnj.strength %></p>
+              </div>
+              <div class="bg-gray-700 p-2 rounded text-center">
+                <p class="text-xs text-gray-400">VIE</p>
+                <p class="text-cyan-400 font-bold"><%= pnj.health %></p>
+              </div>
+            </div>
+            
+            <div class="flex justify-between mt-4">
+              <%= link_to "Voir", pnj_path(pnj), class: "text-purple-400 hover:text-purple-300" %>
+              <%= link_to "Modifier", edit_pnj_path(pnj), class: "text-cyan-400 hover:text-cyan-300" %>
+              
+              <!-- Bouton de suppression avec modale -->
+              <button type="button" 
+                      class="text-red-400 hover:text-red-300 bg-transparent border-0 cursor-pointer font-medium p-0 hover:underline focus:outline-none delete-button" 
+                      data-pnj-id="<%= pnj.id %>" 
+                      data-pnj-name="<%= pnj.name %>">
+                Supprimer
+              </button>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+  
+  <!-- Modale de confirmation de suppression -->
+  <div id="confirmationModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center">
+    <div class="absolute inset-0 bg-gray-900 bg-opacity-75"></div>
+    
+    <div class="relative bg-[#1e2637] border-2 border-cyan-400 rounded-xl w-full max-w-md p-8 shadow-2xl transform transition-all scale-90 opacity-0 z-[101]" id="modalContent">
+      <div class="text-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-24 w-24 mx-auto text-white mb-6" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2L1 21h22L12 2z M12 18a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z M11 15V9h2v6h-2z"/>
+        </svg>
+        
+        <h3 class="text-2xl font-medium text-cyan-400 mb-4">Confirmation</h3>
+        <p class="text-gray-300 mb-8 text-lg" id="modalMessage">Êtes-vous sûr de vouloir supprimer ce PNJ ?</p>
+        
+        <%= form_with url: "", method: :delete, id: "deleteForm" do %>
+          <div class="flex justify-center space-x-6">
+            <%= submit_tag "Supprimer", class: "bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-3 rounded-lg transition transform hover:-translate-y-1 focus:outline-none" %>
+            
+            <button type="button" id="cancelButton" class="bg-gray-700 hover:bg-gray-600 text-gray-300 font-bold px-6 py-3 rounded-lg transition transform hover:-translate-y-1 focus:outline-none">
+              Annuler
+            </button>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const modal = document.getElementById('confirmationModal');
+      const modalContent = document.getElementById('modalContent');
+      const modalMessage = document.getElementById('modalMessage');
+      const deleteForm = document.getElementById('deleteForm');
+      const cancelBtn = document.getElementById('cancelButton');
+      const deleteButtons = document.querySelectorAll('.delete-button');
+      
+      deleteButtons.forEach(button => {
+        button.addEventListener('click', function() {
+          const pnjId = this.dataset.pnjId;
+          const pnjName = this.dataset.pnjName;
+          
+          modalMessage.textContent = `Êtes-vous sûr de vouloir supprimer le PNJ "${pnjName}" ?`;
+          deleteForm.action = `/pnjs/${pnjId}`;
+          
+          document.body.style.overflow = 'hidden';
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+          
+          setTimeout(() => {
+            modalContent.classList.remove('scale-90', 'opacity-0');
+            modalContent.classList.add('scale-100', 'opacity-100');
+          }, 10);
+        });
+      });
+      
+      cancelBtn.addEventListener('click', function() {
+        closeModal();
+      });
+      
+      function closeModal() {
+        modalContent.classList.remove('scale-100', 'opacity-100');
+        modalContent.classList.add('scale-90', 'opacity-0');
+        
+        setTimeout(() => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          document.body.style.overflow = '';
+        }, 200);
+      }
+      
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+          closeModal();
+        }
+      });
+    });
+  </script>
+</div>
